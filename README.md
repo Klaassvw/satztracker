@@ -1,4 +1,4 @@
-# Satz-Tracker als App
+# Muscly
 
 Dieses Repo ist die fertige App (Progressive Web App). Sie läuft komplett offline, alle Trainingsdaten liegen nur im Speicher des Handys. Der Webserver liefert nur die App-Dateien aus und sieht keine Nutzerdaten. Es gibt keine Verbindungen zu Fremddiensten (Schriften liegen lokal bei).
 
