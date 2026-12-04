@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03200a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Satz-Tracker</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Satz-Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* VOICE everyday tool with gym attitude, used between sets with sweaty hands
+   IDEA the turf lane in a gym: mowed-stripe green, chalk-white lines, black rubber plates
+   PICTURE the active exercise card on a striped turf field with rubber plate buttons
+   COLOUR Klaas' green #085F12 dominant, near-black green ground, chalk ink, lime accent; one fixed palette (night gym)
+   TYPE Barlow Condensed 700 italic for titles and numbers + Barlow for text
+   LAYOUT laptop: active card and run order left, history right; phone: card, order, history */
+:root{color-scheme:dark;--glow:#0b4a15;--panel2:#0a2c10;--accd:#7fae16;--bg:#03200a;--brand:#085F12;--brand2:#0a6d16;--deep:rgb(0 0 0/.3);--ink:#effff0;--mute:#9fc6a4;--line:rgb(239 255 240/.14);--lime:#c6ff3d;--on:#05250c;--ice:#9be7ff;--red:var(--lime);--blue:var(--ice)}
+:root[data-skin=pink]{--bg:#1c0412;--brand:#d81b72;--glow:#4a0a2c;--panel2:#2a0a1c;--lime:#ffe3f1;--accd:#d99ab9;--on:#2a0718;--mute:#e6a9c6;--ink:#fff0f7}
+:root[data-skin=rot]{--bg:#160404;--brand:#c8102e;--glow:#4a0b0b;--panel2:#280909;--lime:#ffffff;--accd:#b9b9b9;--on:#1a0505;--mute:#e3a8a8;--ink:#fff3f3}
+:root[data-skin=schwarz]{--bg:#070707;--brand:#1d1d1d;--glow:#262626;--panel2:#141414;--lime:#ffffff;--accd:#8f8f8f;--on:#0a0a0a;--mute:#a8a8a8;--ink:#f4f4f4}
+:root[data-skin=neon]{--bg:#07071a;--brand:#2b1fd1;--glow:#1d1660;--panel2:#100d36;--lime:#39ff14;--accd:#23a80d;--on:#07071a;--mute:#aaa7e6;--ink:#f2f1ff}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sk{position:relative;display:grid;gap:6px;padding:6px 6px 8px;border-radius:16px;border:1.5px solid var(--line);background:rgb(0 0 0/.18);text-align:left}
+.pv{display:block;height:62px;border-radius:11px;background:var(--g);padding:7px;overflow:hidden}
+.pc{display:block;height:28px;border-radius:7px;background:var(--c);padding:6px 6px;display:flex;gap:4px;align-items:center}
+.pc i{display:block;height:6px;border-radius:3px;background:var(--a);width:42%}
+.pc i+i{width:22%;opacity:.45}
+.pb{display:block;height:12px;border-radius:6px;background:var(--a);margin-top:6px}
+.sl{font-size:13px;font-weight:600;color:var(--mute);padding-left:2px}
+.ck{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--on);display:none;place-items:center;box-shadow:0 2px 6px rgb(0 0 0/.4)}
+.sk[aria-pressed=true]{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 10%,transparent)}
+.sk[aria-pressed=true] .sl{color:var(--ink)}
+.sk[aria-pressed=true] .ck{display:grid}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 60% at 50% -10%,var(--glow) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,4vw,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,4vw,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+h1,h2,.slot b,.wval input,.rctl input,.save,.stat b,.order .n,.plate,.fig .lab,td.s{font-family:"Barlow Condensed",sans-serif;font-style:italic}
+h1,h2,.save{text-transform:uppercase}
+h1{font-weight:700;font-size:clamp(36px,5vw,52px);line-height:.95;letter-spacing:-.01em;margin:0}
+h1::after{content:"";display:block;width:56px;height:5px;background:var(--lime);margin-top:6px;transform:skewX(-20deg)}
+h2{font-weight:700;font-size:26px;line-height:1.1;margin:0 0 10px}
+.note{font-size:13px;color:var(--mute)}
+.ib{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px 0 13px;border:0;border-radius:999px;background:rgb(239 255 240/.1);color:var(--ink);font:700 15px/1 "Barlow Condensed",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.ib>*{flex:none}
+.ib:hover{background:rgb(239 255 240/.18)}
+.ib:active{background:var(--lime);color:var(--on)}
+.ib svg{color:var(--lime)}
+.ib:active svg{color:var(--on)}
+.ib.round{width:44px;padding:0;justify-content:center}
+.ib.warn svg{color:#ff6b7f}
+.ib.armed{background:#ff3355;color:#fff}
+.ib.armed svg{color:#fff}
+.ib[hidden]{display:none}
+.zero.ib{transform:none;width:46px;height:46px;display:grid;place-items:center;place-content:center;padding:0;gap:0;line-height:0}
+.zero>*{transform:none}
+.zero.ib{position:relative}
+.zero.ib svg{position:absolute;left:10px;top:10px;width:26px;height:26px;margin:0;display:block;transition:transform .35s}
+.zero:active svg{transform:rotate(-200deg)}
+@media(prefers-reduced-motion:reduce){.zero svg{transition:none}}
+.card .ib{background:rgb(0 0 0/.25)}
+.samp{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.samp span{flex:1}
+td .open{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;font-weight:600;color:var(--ink)}
+td .open span{color:var(--lime);font-size:20px;line-height:1}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.card{position:relative;overflow:hidden;border-radius:22px;padding:18px;background:var(--brand);box-shadow:0 1px 0 rgb(255 255 255/.12) inset,0 18px 40px -18px rgb(0 0 0/.7)}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 57.6%,rgb(0 0 0/.2) 58.4%);pointer-events:none}
+.exhead h2::after{content:"";display:block;width:44px;height:4px;background:var(--lime);margin-top:5px;transform:skewX(-20deg)}
+.card>*{position:relative}
+.exhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mus{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:6px}
+#mus{font:700 italic 16px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--lime);letter-spacing:.02em}
+.body{flex:none;width:42px;height:96px;margin:-8px 0 -10px}
+.body svg,.mb svg{display:block;width:100%;height:100%}
+.body .b,.mb .b{fill:rgb(239 255 240/.2)}
+.body .hair,.mb .hair,.bigbody .hair{fill:rgb(239 255 240/.34)}
+.bigbody svg path{stroke:rgb(0 0 0/.25);stroke-width:.4}
+.body svg,.mb svg,.bigbody svg{shape-rendering:geometricPrecision}
+.body .on,.mb .on{fill:var(--lime)}
+
+.mb{display:inline-block;width:16px;height:36px;vertical-align:-12px;margin-left:8px}
+.ml{display:block;font-size:12px;font-weight:500;color:var(--mute);line-height:1.2}
+#newMus{min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;background:var(--panel2);color:var(--ink);max-width:7.5em}
+.exhead h2{font-size:clamp(32px,5vw,40px);margin:0}
+.pos{font-size:14px;color:var(--mute);white-space:nowrap;color:rgb(239 255 240/.75)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.slot{position:relative;border-radius:12px;padding:8px 10px;background:var(--deep);border:2px solid transparent;text-align:left}
+.slot small{display:block;font-size:13px;color:rgb(239 255 240/.7)}
+.slot b{font-weight:700;font-size:21px;line-height:1.2;white-space:nowrap}
+.slot.done{background:var(--lime);color:var(--on)}
+.slot.done small{color:inherit;opacity:.75}
+.slot.done b{display:block;padding-right:22px}
+.slot.now{border-color:var(--lime);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 15%,transparent)}
+.slot.plan b{color:rgb(239 255 240/.55)}
+.slot.skipnote{border:2px dashed rgb(239 255 240/.35);background:none}
+.trash{position:absolute;top:2px;right:2px;width:36px;height:36px;border:0;border-radius:8px;background:none;color:inherit;opacity:.8;display:grid;place-items:center}
+.trash:hover{opacity:1;background:rgb(0 0 0/.12)}
+.wbox{background:var(--deep);border-radius:16px;padding:12px}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wtop label,.rrow label{font-size:14px;color:rgb(239 255 240/.75);font-weight:500}
+.wval{display:flex;align-items:baseline;gap:4px}
+.wval input{width:4.2ch;border:0;background:none;text-align:right;font-weight:700;font-size:clamp(52px,10vw,72px);line-height:1;font-variant-numeric:tabular-nums;padding:0 4px 0 0;border-radius:8px;color:var(--lime)}
+.wval input:focus{background:rgb(0 0 0/.25)}
+.wval span{font:600 22px "Barlow Condensed",sans-serif;color:var(--mute)}
+.plates{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.plate{flex:none;position:relative;border:0;padding:0;background:none;border-radius:50%}
+.plate .pl{position:absolute;inset:9%;width:82%;height:82%;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 6px 8px rgb(0 0 0/.45));transition:transform .12s}
+.plate .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring .tr{fill:none;stroke:rgb(239 255 240/.12);stroke-width:4}
+.ring .sg{fill:none;stroke:var(--lime);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--lime) 60%,transparent))}
+.cnt{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--lime);color:var(--on);font:700 italic 15px/24px "Barlow Condensed",sans-serif;text-align:center;box-shadow:0 2px 6px rgb(0 0 0/.4)}
+.cnt:empty{display:none}
+.sleeve{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:40px}
+.sleeve svg{flex:1;height:40px;display:block}
+.sleeve .tx{flex:none;text-align:right;font-size:13px;color:rgb(239 255 240/.75);line-height:1.25}
+.sleeve .tx b{display:block;font:700 italic 20px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.plate text{font-weight:700;font-style:italic;font-family:"Barlow Condensed",sans-serif;fill:#d9dde0;stroke:#141516;stroke-width:.9;paint-order:stroke}
+.plate:active .pl{transform:translateY(3px) rotate(-12deg)}
+.p10{width:76px;height:76px;--c:#3ddc5a}
+.p5{width:70px;height:70px;--c:#f4f4f0}
+.p2{width:64px;height:64px;--c:#ff3355}
+.p1{width:58px;height:58px;--c:#b8bec4}
+.sub .plate::after{content:"−";position:absolute;top:-4px;left:-4px;width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--on);font:700 18px/22px Barlow,sans-serif;text-align:center}
+.minus{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:rgb(0 0 0/.28);font:700 26px/1 Barlow,sans-serif;padding:0 0 3px;color:var(--ink);display:grid;place-items:center}
+.minus[aria-pressed=true]{background:var(--lime);color:var(--on);border-color:var(--lime)}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:var(--deep);border-radius:16px;padding:8px 12px}
+.rctl{display:flex;align-items:center;gap:6px}
+.rctl input{width:2.6ch;border:0;background:none;text-align:center;font-weight:700;font-size:44px;line-height:1;padding:0}
+.pm{width:48px;height:48px;border-radius:50%;border:0;background:rgb(239 255 240/.12);font:600 26px/1 Barlow,sans-serif}
+.pm:active{background:rgb(239 255 240/.25)}
+.save{margin-top:14px;width:100%;min-height:70px;border:0;border-radius:16px;background:var(--lime);color:var(--on);font-weight:700;font-size:28px;line-height:1.05;padding:8px;box-shadow:0 5px 0 var(--accd),0 10px 24px -6px color-mix(in srgb,var(--lime) 45%,transparent)}
+.save small{display:block;font:600 14px Barlow,sans-serif;font-style:normal;opacity:.8}
+.save:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accd)}
+.under{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:10px}
+.under .note{color:rgb(239 255 240/.75)}
+.order{margin-top:24px}
+.order h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.order ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.order li button{width:100%;display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.order li.act button{background:linear-gradient(90deg,color-mix(in srgb,var(--lime) 14%,transparent),transparent)}
+.order .n{font-weight:700;font-size:21px;color:var(--mute)}
+.order .nm{font-weight:600}
+.order .act .nm,.order .act .n{color:var(--lime)}
+.order .fin .nm{color:var(--mute);text-decoration:line-through}
+.skip{font-size:13px;color:var(--mute);white-space:nowrap}
+.dots{display:flex;gap:5px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--mute)}
+.dots i.f{background:var(--lime);border-color:var(--lime)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-bottom:14px}
+.stat{border-top:3px solid var(--line);padding-top:6px}
+.stat b{display:block;font-weight:700;font-size:30px;line-height:1.1;white-space:nowrap}
+.stat small{font-size:13px;color:var(--mute)}
+.stat.pr{border-color:var(--lime)}
+.stat.pr b{color:var(--lime)}
+.fig{position:relative;height:220px;margin-bottom:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .lab{fill:var(--lime);font-weight:700;font-size:17px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.d{white-space:nowrap;font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+td.s{font-size:18px}
+tr.now td{background:color-mix(in srgb,var(--lime) 10%,transparent)}
+.dlg{position:fixed;inset:0;background:rgb(0 10 3/.7);display:none;place-items:center;padding:16px;z-index:5}
+.dlg.open{display:grid}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.ed{list-style:none;margin:0 0 12px;padding:0}
+.ed li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.ed button{height:44px;border:0;border-radius:10px;background:rgb(239 255 240/.1);font-size:18px}
+.ed button:disabled{opacity:.3}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow input{min-width:9em}
+.addrow input,.date{flex:1;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:rgb(0 0 0/.25)}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid rgb(239 255 240/.22);background:rgb(239 255 240/.06);font:700 italic 16px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.btn.pri{background:var(--lime);color:var(--on);border-color:var(--lime)}
+.tacts{display:flex;gap:8px;flex-wrap:wrap}
+.backbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;background:var(--ice);color:#05250c;border-radius:14px;padding:10px 12px 10px 16px;margin-bottom:12px;font-weight:600}
+.backbar[hidden]{display:none}
+.backbar .btn.pri{background:#05250c;color:var(--ice);border-color:#05250c}
+header{position:relative;padding-right:56px}
+#menuB{position:absolute;top:0;right:0}
+.scrim{position:fixed;inset:0;background:rgb(0 10 3/.6);z-index:7}
+.scrim[hidden]{display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--panel2);border-left:1px solid var(--line);z-index:8;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .25s ease;box-shadow:-20px 0 40px rgb(0 0 0/.5)}
+.drawer.open{transform:none}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dhead h2{margin:0}
+.dsec{border-top:1px solid var(--line);padding:16px 0}
+.dsec h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 italic 19px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.dsec h3 svg{color:var(--lime)}
+.avatar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar span{width:52px;height:52px;border-radius:50%;background:var(--lime);color:var(--on);display:grid;place-items:center;font:700 italic 24px "Barlow Condensed",sans-serif;flex:none}
+.avatar b{display:block;font:700 italic 22px/1.1 "Barlow Condensed",sans-serif}
+.avatar small{color:var(--mute);font-size:13px}
+.fl{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.fi:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 25%,transparent)}
+.fi{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:rgb(0 0 0/.25);color:var(--ink)}
+textarea.fi{padding:10px 12px;min-height:90px;font:14px/1.45 Barlow,sans-serif;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.kpis div{background:rgb(0 0 0/.25);border-radius:12px;padding:8px 10px}
+.kpis b{display:block;font:700 italic 22px/1.1 "Barlow Condensed",sans-serif;color:var(--lime);white-space:nowrap}
+.kpis small{font-size:12px;color:var(--mute)}
+.drow{display:flex;gap:8px;flex-wrap:wrap}
+label.ib{cursor:pointer}
+.lock{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px}
+.lock svg{flex:none;color:var(--lime);margin-top:1px}
+.paste{margin-top:12px}
+.paste summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.paste .ib{margin-top:8px}
+.sum{position:fixed;inset:0;z-index:9;overflow-y:auto;background:radial-gradient(90% 50% at 50% 0%,var(--brand) 0%,var(--bg) 75%);padding:max(16px,env(safe-area-inset-top)) max(16px,4vw) max(24px,env(safe-area-inset-bottom))}
+.sum[hidden]{display:none}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.sumin{position:relative;max-width:720px;margin:0 auto}
+.sumtop{display:flex;justify-content:space-between;align-items:center}
+.sum h2{font-size:clamp(40px,10vw,68px);line-height:.92;margin:8px 0 6px;color:var(--lime);text-shadow:0 4px 0 rgb(0 0 0/.35)}
+.praise{font-size:17px;margin:0 0 14px;max-width:34em}
+.sumgrid{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:14px;align-items:center}
+.bigbody{aspect-ratio:84/192;max-height:340px;justify-self:center;width:100%}
+.bigbody svg{width:100%;height:100%;display:block}
+.bigbody .b{fill:rgb(255 255 255/.14)}
+.bigbody .on{fill:var(--lime);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lime) 70%,transparent))}
+@media(prefers-reduced-motion:no-preference){.bigbody .on{animation:pulse 1.6s ease-in-out 2}}
+@keyframes pulse{50%{opacity:.55}}
+.sumlist{list-style:none;margin:0;padding:0}
+.sumlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.sumlist .nm{font-weight:600}
+.sumlist .w{font:700 italic 22px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.sumlist .d{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font:700 italic 13px/1.6 "Barlow Condensed",sans-serif;text-transform:uppercase;white-space:nowrap}
+.tag.up{background:color-mix(in srgb,var(--lime) 22%,transparent);color:var(--lime)}
+.tag.rec{background:var(--lime);color:var(--on)}
+.tag.dn{background:rgb(255 255 255/.1);color:var(--mute)}
+.sumlist li.skip .nm{color:var(--mute);text-decoration:line-through}
+.sum .kpis{margin:16px 0}
+@media(max-width:600px){.sumgrid{grid-template-columns:minmax(0,1fr)}.bigbody{max-height:220px;width:auto;height:220px}}
+.eqsw{display:inline-flex;background:rgb(0 0 0/.3);border-radius:999px;padding:3px;margin-bottom:10px}
+.eqsw button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font:700 italic 14px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--mute)}
+.eqsw button[aria-pressed=true]{background:var(--lime);color:var(--on)}
+.dbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.dbs[hidden]{display:none}
+.dbb{display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:14px;background:rgb(0 0 0/.22);padding:8px 2px 6px;min-height:70px}
+.dbb svg{width:100%;max-width:58px;height:34px}
+.dbb b{font:700 italic 17px/1 "Barlow Condensed",sans-serif}
+.dbb .x2{font-size:11px;color:var(--mute);line-height:1.1}
+.dbs::before{content:"2 Hanteln";grid-column:1/-1;font-size:12px;color:var(--mute)}
+.dbb[aria-pressed=true]{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 18%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 25%,transparent)}
+.dbb[aria-pressed=true] b{color:var(--lime)}
+.dbb:active svg{transform:translateY(2px)}
+.kh .plates,.kh #sleeveRow,.kh #zero{display:none}
+.ed li{grid-template-columns:minmax(0,1fr) repeat(3,44px)!important}
+.ed .en{display:block;font-weight:600}
+.ed .em{display:block;font-size:12px;color:var(--mute)}
+.ed .eq{display:inline-block;font:700 italic 12px/1.6 "Barlow Condensed",sans-serif;text-transform:uppercase;background:color-mix(in srgb,var(--lime) 20%,transparent);color:var(--lime);border-radius:999px;padding:0 7px;margin-right:6px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips.goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mchip{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:rgb(0 0 0/.2);font-weight:600;font-size:14px;color:var(--mute)}
+.mchip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--on)}
+.exprev{display:flex;align-items:center;gap:12px;margin-top:12px}
+#exForm[hidden],#exListV[hidden]{display:none}
+.ttl{display:flex;align-items:center;gap:10px}
+.info{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 55%,transparent);background:none;color:var(--ink);display:grid;place-items:center;padding:0}
+.info:hover,.info:focus-visible{border-color:var(--lime);color:var(--lime)}
+.sheet{align-items:end}
+.sheet .box{width:min(560px,100%);max-height:88vh;border-radius:22px 22px 18px 18px}
+@media(min-width:700px){.sheet{place-items:center}}
+.ihead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ihead h2{margin:2px 0 4px}
+.imus{font:700 italic 15px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--lime)}
+.igrid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.ibody{width:64px;height:146px;margin:0}
+.ih3{font:700 italic 18px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 8px}
+.steps{list-style:none;counter-reset:st;margin:0;padding:0}
+.steps li{counter-increment:st;position:relative;padding:0 0 10px 36px;line-height:1.45}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--lime);color:var(--on);font:700 italic 14px/24px "Barlow Condensed",sans-serif;text-align:center}
+#infoErrW{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+.errs{margin:0;padding:0;list-style:none}
+.errs li{position:relative;padding:0 0 6px 24px;color:var(--mute)}
+.errs li::before{content:"✕";position:absolute;left:2px;top:0;color:#ff6b7f;font-weight:700}
+.ibr{margin:12px 0 0}
+.anim{position:relative;margin-top:14px;border-radius:16px;background:radial-gradient(80% 90% at 50% 100%,color-mix(in srgb,var(--brand) 55%,transparent),rgb(0 0 0/.25));aspect-ratio:16/10;overflow:hidden}
+.anim[hidden]{display:none}
+.anim svg#animS{position:absolute;inset:0;width:100%;height:100%}
+.anim .lb{stroke:rgb(239 255 240/.42);stroke-linecap:round;fill:none}
+.anim .lo{stroke:var(--lime);stroke-linecap:round;fill:none}
+.anim .jb{fill:rgb(239 255 240/.42)}
+.anim .jo{fill:var(--lime)}
+.anim .hd{fill:rgb(239 255 240/.55)}
+.anim .gr{stroke:rgb(239 255 240/.18);stroke-width:2}
+.anim .bench{fill:rgb(0 0 0/.45);stroke:rgb(239 255 240/.2)}
+.anim .plate{fill:#202326;stroke:#0d0f10;stroke-width:2}
+.anim .plate2{fill:none;stroke:var(--lime);stroke-width:2;opacity:.8}
+.aplay{position:absolute;right:8px;bottom:8px;width:38px!important;height:38px!important;background:rgb(0 0 0/.35)!important}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);background:var(--lime);color:var(--on);padding:12px 18px;border-radius:12px;font-weight:700;transition:transform .25s;z-index:6;white-space:nowrap;box-shadow:0 10px 30px rgb(0 0 0/.5)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.save:active,.plate:active{transform:none}}
+@media(max-width:420px){.p10{width:68px;height:68px}.p5{width:63px;height:63px}.p2{width:58px;height:58px}.p1{width:53px;height:53px}.minus{width:42px;height:42px}.plates{gap:4px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}td.s{font-size:16px}.wrap{padding-top:max(12px,env(safe-area-inset-top))}h1{font-size:32px}header{margin-bottom:12px}.card{padding:12px;border-radius:18px}.exhead h2{font-size:30px}.slots{margin:10px 0}.slot{padding:6px 8px}.slot b{font-size:19px}.wbox{padding:10px}.save{min-height:64px}.grid{gap:22px}.order li button{min-height:46px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat b{font-size:21px;white-space:normal}.fig{height:200px}}
+@media(max-width:370px){.p10{width:60px;height:60px}.p5{width:56px;height:56px}.p2{width:52px;height:52px}.p1{width:48px;height:48px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}.slot b{font-size:16px}.wtop label{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="pgr" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#5b6066"/><stop offset=".55" stop-color="#383b3f"/><stop offset="1" stop-color="#1f2123"/></radialGradient>
+<linearGradient id="pfc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e53"/><stop offset="1" stop-color="#2b2d30"/></linearGradient>
+<mask id="pmk"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/><path transform="rotate(0)" d="M-15 -31 Q0 -38 15 -31 Q19 -27 15 -23 Q0 -18 -15 -23 Q-19 -27 -15 -31Z" fill="#000" /><path transform="rotate(120)" d="M-15 -31 Q0 -38 15 -31 Q19 -27 15 -23 Q0 -18 -15 -23 Q-19 -27 -15 -31Z" fill="#000" /><path transform="rotate(240)" d="M-15 -31 Q0 -38 15 -31 Q19 -27 15 -23 Q0 -18 -15 -23 Q-19 -27 -15 -31Z" fill="#000" /><circle r="5.5" fill="#000"/></mask>
+<symbol id="plateS" viewBox="-50 -50 100 100" overflow="visible">
+<g mask="url(#pmk)">
+<circle r="48" fill="url(#pgr)"/>
+<g stroke="#1d1f22" stroke-width="3.4" stroke-linecap="round" opacity=".8"><path d="M41.50 0.00L47.00 0.00"/><path d="M40.46 9.23L45.82 10.46"/><path d="M37.39 18.01L42.35 20.39"/><path d="M32.45 25.87L36.75 29.30"/><path d="M25.87 32.45L29.30 36.75"/><path d="M18.01 37.39L20.39 42.35"/><path d="M9.23 40.46L10.46 45.82"/><path d="M0.00 41.50L0.00 47.00"/><path d="M-9.23 40.46L-10.46 45.82"/><path d="M-18.01 37.39L-20.39 42.35"/><path d="M-25.87 32.45L-29.30 36.75"/><path d="M-32.45 25.87L-36.75 29.30"/><path d="M-37.39 18.01L-42.35 20.39"/><path d="M-40.46 9.23L-45.82 10.46"/><path d="M-41.50 0.00L-47.00 0.00"/><path d="M-40.46 -9.23L-45.82 -10.46"/><path d="M-37.39 -18.01L-42.35 -20.39"/><path d="M-32.45 -25.87L-36.75 -29.30"/><path d="M-25.87 -32.45L-29.30 -36.75"/><path d="M-18.01 -37.39L-20.39 -42.35"/><path d="M-9.23 -40.46L-10.46 -45.82"/><path d="M-0.00 -41.50L-0.00 -47.00"/><path d="M9.23 -40.46L10.46 -45.82"/><path d="M18.01 -37.39L20.39 -42.35"/><path d="M25.87 -32.45L29.30 -36.75"/><path d="M32.45 -25.87L36.75 -29.30"/><path d="M37.39 -18.01L42.35 -20.39"/><path d="M40.46 -9.23L45.82 -10.46"/></g>
+<circle r="40" fill="url(#pfc)" stroke="#17191b" stroke-width="1.6"/>
+<circle r="14" fill="#3e4247" stroke="#1a1c1e" stroke-width="1.6"/>
+<circle r="14" fill="none" stroke="rgb(255 255 255/.12)" stroke-width=".8" transform="translate(-.6 -.6)"/>
+</g>
+<path transform="rotate(0)" d="M-15 -31 Q0 -38 15 -31 Q19 -27 15 -23 Q0 -18 -15 -23 Q-19 -27 -15 -31Z" fill="none" stroke="#121314" stroke-width="2"/><path transform="rotate(120)" d="M-15 -31 Q0 -38 15 -31 Q19 -27 15 -23 Q0 -18 -15 -23 Q-19 -27 -15 -31Z" fill="none" stroke="#121314" stroke-width="2"/><path transform="rotate(240)" d="M-15 -31 Q0 -38 15 -31 Q19 -27 15 -23 Q0 -18 -15 -23 Q-19 -27 -15 -31Z" fill="none" stroke="#121314" stroke-width="2"/>
+<circle r="5.5" fill="none" stroke="#121314" stroke-width="1.6"/>
+<rect x="-9" y="42.5" width="18" height="5" rx="1.2" style="fill:var(--c)"/>
+</symbol></defs></svg>
+<div class="wrap">
+<header>
+<div><h1 id="title">Training heute</h1><div class="note" id="dateLine"></div></div>
+<div class="tacts"><button class="ib round" id="menuB" title="Menü" aria-label="Menü öffnen" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="ib" id="newT" title="Neues Training starten"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Neu</span></button><button class="ib" id="sumB" title="Trainings-Bilanz" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg><span>Bilanz</span></button><button class="ib" id="pastT" title="Training nachtragen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4"/></svg><span>Nachtragen</span></button></div>
+</header>
+<div class="backbar" id="backBar" hidden><span>Du trägst ein vergangenes Training nach.</span><button class="btn pri" id="backT">Fertig, zurück zu heute</button></div>
+<div class="grid">
+<div>
+<section class="card" aria-label="Satz erfassen">
+<div class="exhead"><div class="exT"><div class="ttl"><h2 id="exName"></h2><button class="info" id="infoB" aria-label="Anleitung zur Übung" title="Anleitung"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6"/><circle cx="12" cy="7.2" r=".6" fill="currentColor"/></svg></button></div><div class="mus"><span id="mus"></span><span class="pos" id="pos"></span></div></div><div class="body" id="body"></div></div>
+<div class="slots" id="slots"></div>
+<div class="wbox">
+<div class="wtop"><div style="display:flex;align-items:center;gap:10px"><label for="w">Gewicht</label><button class="ib round zero" id="zero" title="Gewicht auf 0 setzen" aria-label="Gewicht auf 0 setzen"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><text x="12.6" y="16.2" text-anchor="middle" font-size="10" font-weight="700" font-style="italic" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">0</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button></div><div class="wval"><input id="w" inputmode="decimal" autocomplete="off" aria-label="Gewicht in kg"><span>kg</span></div></div>
+<div class="plates" id="plates">
+<button class="minus" id="minus" aria-pressed="false" title="Nächster Scheiben-Tipp zieht ab">−</button>
+<button class="plate p10" data-p="10" aria-label="10 kg je Seite, plus 20 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="21">10</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p5" data-p="5" aria-label="5 kg je Seite, plus 10 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="23">5</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p2" data-p="2.5" aria-label="2,5 kg je Seite, plus 5 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="20">2,5</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p1" data-p="1.25" aria-label="1,25 kg je Seite, plus 2,5 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="17">1,25</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+</div>
+<div class="dbs" id="dbs" hidden><button class="dbb" data-k="1" aria-pressed="false" aria-label="Kurzhantel 1 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="5.800000000000001" y="11.8" width="8.2" height="16.4" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="11.8" width="8.2" height="16.4" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="7.300000000000001" y="13.8" width="2" height="12.399999999999999" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="13.8" width="2" height="12.399999999999999" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>1 kg</b><small class="x2">= 2 kg</small></button><button class="dbb" data-k="2" aria-pressed="false" aria-label="Kurzhantel 2 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="4.6" y="9.6" width="9.4" height="20.8" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="9.6" width="9.4" height="20.8" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="6.1" y="11.6" width="2" height="16.8" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="11.6" width="2" height="16.8" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>2 kg</b><small class="x2">= 4 kg</small></button><button class="dbb" data-k="3" aria-pressed="false" aria-label="Kurzhantel 3 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="3.4000000000000004" y="7.399999999999999" width="10.6" height="25.200000000000003" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="7.399999999999999" width="10.6" height="25.200000000000003" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="4.9" y="9.399999999999999" width="2" height="21.200000000000003" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="9.399999999999999" width="2" height="21.200000000000003" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>3 kg</b><small class="x2">= 6 kg</small></button><button class="dbb" data-k="4" aria-pressed="false" aria-label="Kurzhantel 4 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="2.1999999999999993" y="5.199999999999999" width="11.8" height="29.6" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="5.199999999999999" width="11.8" height="29.6" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="3.6999999999999993" y="7.199999999999999" width="2" height="25.6" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="7.199999999999999" width="2" height="25.6" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>4 kg</b><small class="x2">= 8 kg</small></button><button class="dbb" data-k="5" aria-pressed="false" aria-label="Kurzhantel 5 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="1.0" y="3.0" width="13.0" height="34.0" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="3.0" width="13.0" height="34.0" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="2.5" y="5.0" width="2" height="30.0" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="5.0" width="2" height="30.0" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>5 kg</b><small class="x2">= 10 kg</small></button></div>
+<div class="sleeve" id="sleeveRow" aria-live="polite"><svg id="sleeve" aria-hidden="true"></svg><div class="tx"><span>Je Seite</span><b id="perSide"></b></div></div>
+</div>
+<div class="rrow"><label for="r">Wiederholungen</label><div class="rctl"><button class="pm" id="rm" aria-label="Weniger Wiederholungen">−</button><input id="r" inputmode="numeric" autocomplete="off"><button class="pm" id="rp" aria-label="Mehr Wiederholungen">+</button></div></div>
+<button class="save" id="save"></button>
+<div class="under"><span class="note" id="sugg"></span><button class="ib" id="skipEx"></button></div>
+</section>
+<section class="order" aria-labelledby="ordH">
+<h2 id="ordH"><span>Ablauf</span><button class="ib round" id="editOrder" title="Übungen bearbeiten" aria-label="Übungen bearbeiten"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></h2>
+<ol id="order"></ol>
+<p class="note">Tippe auf eine Übung, um sie vorzuziehen. Nach dem dritten Satz geht es automatisch weiter.</p>
+</section>
+</div>
+<section aria-labelledby="histH">
+<h2 id="histH">Verlauf</h2>
+<div class="stats" id="stats"></div>
+<div class="fig" id="fig"><svg id="chart" role="img" aria-label="Schwerster Satz pro Trainingstag"></svg></div>
+<p class="note samp" id="sampleNote"><span>Enthält Beispieldaten. Tippe auf ein Datum, um ein Training zu öffnen.</span><button class="ib warn" id="clearSample" title="Beispieldaten löschen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Löschen</span></button></p>
+<div class="scroll"><table><thead><tr><th>Datum</th><th>Sätze (kg × Wdh.)</th><th style="text-align:right">Volumen</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</div>
+</div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgH">
+<div class="box">
+<div id="exListV">
+<h2 id="dlgH">Übungen</h2>
+<p class="note" style="margin-top:0">Reihenfolge = Ablauf im Training. Tippe auf den Stift, um eine Übung zu bearbeiten.</p>
+<ul class="ed" id="ed"></ul>
+<div class="acts" style="justify-content:space-between"><button class="ib" id="exNew" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Neue Übung</span></button><button class="btn pri" id="close" type="button">Fertig</button></div>
+</div>
+<form id="exForm" hidden>
+<h2 id="exFormH">Übung bearbeiten</h2>
+<label class="fl" for="exNm">Name</label><input class="fi" id="exNm" maxlength="40" autocomplete="off" required>
+<span class="fl">Gerät</span>
+<div class="eqsw" id="exEq" role="group" aria-label="Gerät"><button type="button" data-eq="lh" aria-pressed="true">Langhantel</button><button type="button" data-eq="kh" aria-pressed="false">Kurzhantel</button></div>
+<p class="note" id="exEqN" style="margin:2px 0 0"></p>
+<span class="fl">Muskelgruppen</span>
+<div class="mchips" id="exMus"><button type="button" class="mchip" data-m="quads" aria-pressed="false">Beine</button><button type="button" class="mchip" data-m="glutes" aria-pressed="false">Po</button><button type="button" class="mchip" data-m="back" aria-pressed="false">Rücken</button><button type="button" class="mchip" data-m="chest" aria-pressed="false">Brust</button><button type="button" class="mchip" data-m="delts" aria-pressed="false">Schultern</button><button type="button" class="mchip" data-m="biceps" aria-pressed="false">Bizeps</button><button type="button" class="mchip" data-m="triceps" aria-pressed="false">Trizeps</button><button type="button" class="mchip" data-m="core" aria-pressed="false">Bauch</button></div>
+<div class="exprev"><div class="body" id="exBody"></div><span class="note" id="exMusL"></span></div>
+<label class="fl" for="exHow">Anleitung (ein Schritt pro Zeile)</label><textarea class="fi" id="exHow" rows="5" placeholder="Schritt 1&#10;Schritt 2"></textarea>
+<div class="acts" style="justify-content:space-between"><button type="button" class="ib warn" id="exDel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Löschen</span></button><span style="display:flex;gap:8px"><button type="button" class="btn" id="exCancel">Abbrechen</button><button class="btn pri">Speichern</button></span></div>
+</form>
+</div>
+</div>
+<div class="dlg" id="dlg2" role="dialog" aria-modal="true" aria-labelledby="dlg2H">
+<form class="box" id="pastForm">
+<h2 id="dlg2H">Training nachtragen</h2>
+<p class="note" style="margin-top:0">Wähle den Tag. Gibt es an dem Tag schon ein Training, wird es zum Ergänzen geöffnet.</p>
+<input type="date" id="pastDate" class="date" required aria-label="Datum">
+<div class="acts"><button type="button" class="btn" id="cancel2">Abbrechen</button><button class="btn pri">Öffnen</button></div>
+</form>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menü" aria-hidden="true">
+<div class="dhead"><h2>Menü</h2><button class="ib round" id="menuX" aria-label="Menü schließen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> Profil</h3>
+<div class="avatar"><span id="ini">?</span><div><b id="pName">Dein Name</b><small id="pSum"></small></div></div>
+<span class="fl">Figur</span><div class="eqsw" id="prSex" role="group" aria-label="Figur"><button type="button" data-s="m" aria-pressed="true">Mann</button><button type="button" data-s="w" aria-pressed="false">Frau</button></div>
+<label class="fl" for="prName">Name</label><input class="fi" id="prName" maxlength="30" autocomplete="off" placeholder="z. B. Klaas">
+<div class="two"><div><label class="fl" for="prKg">Körpergewicht (kg)</label><input class="fi" id="prKg" inputmode="decimal" autocomplete="off" placeholder="80"></div>
+<div><label class="fl" for="prCm">Größe (cm)</label><input class="fi" id="prCm" inputmode="numeric" autocomplete="off" placeholder="180"></div></div>
+<div class="kpis" id="kpis"></div>
+</section>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1-1.6-1-2.7 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg> Farbe</h3><div class="skins" id="skins"><button class="sk" data-s="" aria-pressed="false" style="--g:#03200a;--c:#085F12;--a:#c6ff3d;--o:#05250c"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Grün</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="pink" aria-pressed="false" style="--g:#1c0412;--c:#d81b72;--a:#ffe3f1;--o:#2a0718"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Pink</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="rot" aria-pressed="false" style="--g:#160404;--c:#c8102e;--a:#ffffff;--o:#1a0505"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Rot</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="schwarz" aria-pressed="false" style="--g:#070707;--c:#1d1d1d;--a:#ffffff;--o:#0a0a0a"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Schwarz</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="neon" aria-pressed="false" style="--g:#07071a;--c:#2b1fd1;--a:#39ff14;--o:#07071a"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Neon</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div></section>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Daten sichern</h3>
+<p class="note lock"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Deine Daten bleiben nur auf diesem Gerät. Sichere sie ab und zu als Datei, z. B. in iCloud Drive oder Google Drive.</p>
+<div class="drow"><button class="ib" id="expF"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exportieren</span></button><button class="ib" id="expC"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Kopieren</span></button></div>
+<p class="note" id="lastExp"></p>
+</section>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg> Daten laden</h3>
+<p class="note">Ersetzt alle Daten auf diesem Gerät durch die Sicherung.</p>
+<div class="drow"><label class="ib" for="impF"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span>Datei wählen</span></label><input type="file" id="impF" accept=".json,application/json,text/plain" hidden></div>
+<details class="paste"><summary>Oder Text einfügen</summary><textarea class="fi" id="impT" rows="4" placeholder="Inhalt der Sicherung hier einfügen"></textarea><button class="ib" id="impGo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span>Laden</span></button></details>
+</section>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Zurücksetzen</h3>
+<div class="drow"><button class="ib warn" id="wipe"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Alle Trainings löschen</span></button></div>
+</section>
+</aside>
+<div class="sum" id="sum" role="dialog" aria-modal="true" aria-labelledby="sumH" hidden>
+<canvas id="conf" aria-hidden="true"></canvas>
+<div class="sumin">
+<div class="sumtop"><span class="note" id="sumDate"></span><button class="ib round" id="sumX" aria-label="Bilanz schließen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<h2 id="sumH"></h2><p class="praise" id="sumP"></p>
+<div class="sumgrid"><div class="bigbody" id="sumBody"></div><ul class="sumlist" id="sumList"></ul></div>
+<div class="kpis" id="sumK"></div>
+<button class="save" id="sumOk">Weiter</button>
+</div></div>
+<div class="dlg sheet" id="dlgInfo" role="dialog" aria-modal="true" aria-labelledby="infoH">
+<div class="box">
+<div class="ihead"><div><span class="note" id="infoEq"></span><h2 id="infoH"></h2><span class="imus" id="infoMus"></span></div><button class="ib round" id="infoX" aria-label="Anleitung schließen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="anim" id="animW"><svg id="animS" viewBox="0 0 200 200" aria-label="Bewegungsablauf"></svg><button class="ib round aplay" id="animP" aria-label="Animation pausieren"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+<div class="igrid"><div class="body ibody" id="infoBody"></div><div><h3 class="ih3">So geht's</h3><ol class="steps" id="infoSteps"></ol></div></div>
+<div id="infoErrW"><h3 class="ih3">Typische Fehler</h3><ul class="errs" id="infoErr"></ul></div>
+<p class="note ibr">Atmung: beim Absenken einatmen, bei der Anstrengung ausatmen. Allgemeine Hinweise, sie ersetzen keine Einweisung durch Trainer oder Ärztin.</p>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const KEY='satztracker.v3',SETS=3,REPS=[15,10,8];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('de-DE');
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const TK=()=>dayKey(Date.now());
+const kDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const dayLabel=k=>{const t=new Date();if(k===dayKey(t))return'Heute';t.setDate(t.getDate()-1);if(k===dayKey(t))return'Gestern';return kDate(k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})};
+const longLabel=k=>kDate(k).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const uid=()=>Math.random().toString(36).slice(2,10);
+const E1=(w,r)=>w*(1+r/30);
+const snap=v=>Math.max(0,Math.round(v/2.5)*2.5);
+
+function seed(){
+  const base=[['knie','Kniebeugen',60,2.5],['lunge','Lunges',20,2.5],['rudern','Rudern',40,2.5],['hip','Hip Thrust',70,5],['french','Trizeps French Press',20,2.5],['bizeps','Bizeps',12.5,2.5],['seit','Seitheben',7.5,2.5]];
+  const ex=base.map(([id,name])=>({id,name}));
+  const sets=[],ses=[],now=new Date();
+  for(let s=8;s>=1;s--){
+    const d=new Date(now);d.setDate(d.getDate()-Math.round(s*3.5));d.setHours(18,0,0,0);
+    const idx=8-s,sid=uid();let t=d.getTime();ses.push({id:sid,date:dayKey(d),c:t});
+    base.forEach(([id,,w0,inc])=>{const w=id==='bizeps'?2*Math.min(5,3+Math.floor(idx/3)):id==='seit'?2*Math.min(5,2+Math.floor(idx/3)):snap(w0+Math.floor(idx/2)*inc);
+      for(let k=0;k<SETS;k++){t+=150000;sets.push({id:uid(),sid,ex:id,w,r:REPS[k]-(k===2&&idx%3===1?1:0),t})}});
+  }
+  return {ex,sets,ses,cur:'knie',active:null,sample:true,khfix:true,khx2:true};
+}
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.ex))S=seed();
+if(!Array.isArray(S.ses)){ /* migrate: one training per day */
+  S.ses=[];const m={};
+  for(const s of S.sets){const k=dayKey(s.t);if(!m[k]){m[k]={id:uid(),date:k,c:s.t};S.ses.push(m[k])}s.sid=m[k].id}
+  const today=m[TK()];S.active=today?today.id:null;
+}
+if(S.sample&&!S.khfix){for(const x of S.sets){if(x.ex==='bizeps')x.w=Math.min(5,Math.max(1,Math.round(x.w/4)));if(x.ex==='seit')x.w=Math.min(5,Math.max(1,Math.round(x.w/3)))}}
+S.khfix=true;
+if(S.sample&&!S.khx2){for(const x of S.sets){if(x.ex==='bizeps'||x.ex==='seit')x.w*=2}}
+S.khx2=true;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+persist();
+
+const ord=(a,b)=>a.date<b.date?-1:a.date>b.date?1:a.c-b.c;
+const sesById=id=>S.ses.find(s=>s.id===id);
+/* active training: a stored one, or a pending one for today that is created on the first save */
+function act(){const s=sesById(S.active);return s||{id:null,date:TK(),c:Infinity,pending:true}}
+const cur=()=>S.ex.find(e=>e.id===S.cur)||S.ex[0];
+const MUS={quads:'Beine',glutes:'Po',back:'Rücken',chest:'Brust',delts:'Schultern',biceps:'Bizeps',triceps:'Trizeps',core:'Bauch'};
+const MDEF={knie:['quads','glutes'],lunge:['quads','glutes'],rudern:['back'],hip:['glutes'],french:['triceps'],bizeps:['biceps'],seit:['delts']};
+const musOf=e=>e.m||MDEF[e.id]||[];
+/* symbolic body: front figure, worked muscles lit in lime */
+function body(m){
+  /* anatomical front view, left half drawn once and mirrored */
+  const P=[
+   ['','M43 29 Q37 32 30.5 35.5 Q38 37 44.5 37.5 Z'],
+   ['delts','M30 35.5 Q21.5 36.5 19.5 46 Q19 53 22.5 58 Q26 49.5 32.5 43.5 Q34 38.5 30 35.5 Z'],
+   ['chest','M34 39.5 Q42 36.8 49.4 38.6 L49.4 53.5 Q42 57 35.5 54.2 Q31.6 50 33 44 Z'],
+   ['back','M31.2 51.5 Q32.2 61 37.2 72.5 L35.2 75 Q29 65 28.2 56.5 Z'],
+   ['core','M36.6 56.4 Q40.6 57.6 42.4 59.6 L42.4 88 Q38.2 85.6 36.4 79.6 Q37.4 69 36.6 56.4 Z'],
+   ['core','M43.4 56.8 Q47 56.2 49.4 56.8 L49.4 63.2 L43.4 63.8 Z'],
+   ['core','M43.4 65 L49.4 64.4 L49.4 71 L43.4 71.4 Z'],
+   ['core','M43.4 72.6 L49.4 72.2 L49.4 79 L43.4 79 Z'],
+   ['core','M43.4 80.2 L49.4 80.2 L49.4 90 Q45.6 88.6 43.4 86.4 Z'],
+   ['triceps','M20.2 54.5 Q15.2 64 15.8 76.5 L19 76.5 Q18.6 66 21.8 57.2 Z'],
+   ['biceps','M22.6 58 Q19.2 66.5 19.8 76 Q22.6 80.2 26.2 76 Q28.4 66.5 28.4 55.6 Z'],
+   ['','M16.6 78.6 Q12.6 92 13.6 104 L18.8 104.4 Q23.6 92 26.2 79.2 Z'],
+   ['','M13.2 106 Q12 113 15.6 117 Q19.6 114 19.2 106 Z'],
+   ['glutes','M35.8 86.6 Q42 90.6 49.4 92.4 L49.4 98.6 Q40 98.4 33.6 92.6 Z'],
+   ['quads','M33.6 94.6 Q29.6 110 31.6 130 Q35.2 140 41.6 140.6 Q47.6 128 48.6 100.4 Q41.6 99.4 33.6 94.6 Z'],
+   ['quads','M43.2 129 Q48 133.4 47.2 141.6 Q43.4 142.6 41.6 139 Z'],
+   ['','M35.6 143 Q40 141.6 45.2 144 Q44.8 149.6 40.2 150.4 Q35.6 149.4 35.6 143 Z'],
+   ['','M34.4 151.6 Q31.6 166 35 182.4 L41.8 182.4 Q46.2 166 45 151.6 Q40 153.6 34.4 151.6 Z'],
+   ['','M34.6 184.2 L42.4 184.2 Q45.6 189.6 40.4 191.6 L33.6 191 Q32.2 187.6 34.6 184.2 Z']
+  ];
+  const F=[
+   ['','M44 29 Q39 31.5 33.5 34.5 Q39 36 45 36.5 Z'],
+   ['delts','M33 34.5 Q25.5 35.5 24 44 Q23.6 50 26.4 54 Q29.4 47 34.6 42 Q35.6 37.6 33 34.5 Z'],
+   ['chest','M35.6 39.5 Q43 37.5 49.4 39 L49.4 50 Q47 55.5 41.6 55.6 Q36 55 34.6 49.6 Q34 44 35.6 39.5 Z'],
+   ['back','M33.4 49 Q34 57 38 66 L36.6 68.6 Q31.6 60 30.8 53.6 Z'],
+   ['core','M38.2 57 Q41.4 58 42.6 59.6 L42.6 86 Q38.6 83 37.6 76 Q39.4 66 38.2 57 Z'],
+   ['core','M43.6 57.6 Q47 57 49.4 57.6 L49.4 64 L43.6 64.4 Z'],
+   ['core','M43.6 65.6 L49.4 65.2 L49.4 71.6 L43.6 72 Z'],
+   ['core','M43.6 73.2 L49.4 72.8 L49.4 79.4 L43.6 79.4 Z'],
+   ['core','M43.6 80.6 L49.4 80.6 L49.4 89.6 Q45.8 88.4 43.6 86.2 Z'],
+   ['triceps','M24.6 52 Q20.6 61 21 72.5 L23.8 72.5 Q23.4 63 26 54.6 Z'],
+   ['biceps','M26.6 55 Q23.6 63 24.2 72 Q26.6 75.6 29.6 72 Q31.4 63 31.4 53.6 Z'],
+   ['','M21.6 74.6 Q18.4 88 19.2 100 L23.8 100.4 Q28 88 30 75.4 Z'],
+   ['','M18.8 102 Q17.8 109 21 113 Q24.6 110 24.2 102 Z'],
+   ['glutes','M37.6 86 Q43 90 49.4 91.6 L49.4 98.6 Q39 98.6 31.6 93 Q33.6 88.6 37.6 86 Z'],
+   ['quads','M31.4 95 Q27.4 111 30.4 130 Q34.6 140 41.6 140.6 Q47.8 128 48.6 100.6 Q40.6 100 31.4 95 Z'],
+   ['quads','M43.2 129 Q48 133.4 47.2 141.6 Q43.4 142.6 41.6 139 Z'],
+   ['','M35.6 143 Q40 141.6 45.2 144 Q44.8 149.6 40.2 150.4 Q35.6 149.4 35.6 143 Z'],
+   ['','M34.8 151.6 Q32.4 165 35.6 182.4 L41.6 182.4 Q45.4 166 44.6 151.6 Q40 153.4 34.8 151.6 Z'],
+   ['','M34.8 184.2 L42.2 184.2 Q45.2 189.6 40.2 191.4 L33.8 190.8 Q32.4 187.6 34.8 184.2 Z']
+  ];
+  const fem=S.profile&&S.profile.sex==='w';
+  const half=(fem?F:P).map(([k,d])=>`<path class="${k&&m.includes(k)?'on':'b'}" d="${d}"/>`).join('');
+  const head=fem?'<path class="hair" d="M41.4 15 Q38.4 27 40.2 36 L44 34.6 Q42.6 25 44 17 Z"/><path class="hair" d="M58.6 15 Q61.6 27 59.8 36 L56 34.6 Q57.4 25 56 17 Z"/><ellipse class="b" cx="50" cy="16.4" rx="8" ry="10"/><path class="hair" d="M41.6 15.6 Q41.6 5 50 5 Q58.4 5 58.4 15.6 Q55 10.4 50 10.6 Q45 10.4 41.6 15.6 Z"/><path class="b" d="M46.4 25.8 L53.6 25.8 L54.8 32.6 L45.2 32.6 Z"/>'
+    :'<ellipse class="b" cx="50" cy="16" rx="8.6" ry="10.6"/><path class="b" d="M45.4 25.6 L54.6 25.6 L56.4 33 L43.6 33 Z"/>';
+  return `<svg viewBox="8 2 84 192" aria-hidden="true">${head}${half}<g transform="translate(100 0) scale(-1 1)">${half}</g></svg>`;
+}
+const musLabel=e=>musOf(e).map(k=>MUS[k]).join(' · ');
+
+const skipped=id=>{const a=act();return !!(a.skip&&a.skip.includes(id))};
+const isDone=id=>skipped(id)||inAct(id).length>=SETS;
+function ensureSes(){let a=act();if(!a.id){a={id:uid(),date:TK(),c:Date.now()};S.ses.push(a);S.active=a.id}return a}
+function advance(){const i=S.ex.findIndex(e=>e.id===S.cur);const nxt=[...S.ex.slice(i+1),...S.ex.slice(0,i)].find(e=>!isDone(e.id));if(nxt)S.cur=nxt.id;return nxt}
+const setsOf=id=>S.sets.filter(s=>s.ex===id);
+const inAct=id=>{const a=act();return a.id?S.sets.filter(s=>s.sid===a.id&&s.ex===id).sort((x,y)=>x.t-y.t):[]};
+function lastSession(id){
+  const a=act();
+  const before=S.ses.filter(s=>s.id!==a.id&&ord(s,a)<0).sort(ord).reverse();
+  for(const s of before){const l=S.sets.filter(x=>x.sid===s.id&&x.ex===id).sort((x,y)=>x.t-y.t);if(l.length)return {s,l}}
+  return null;
+}
+function plan(id,n){
+  const td=inAct(id);
+  if(n<td.length)return td[n];
+  const r=n<REPS.length?REPS[n]:REPS[REPS.length-1];
+  if(n>0)return {w:plan(id,n-1).w,r};
+  const p=lastSession(id);
+  return {w:p?p.l[p.l.length-1].w:10,r};
+}
+
+let minus=false;
+function setMinus(v){minus=v;$('minus').setAttribute('aria-pressed',v);$('plates').classList.toggle('sub',v)}
+
+/* plates per side: counts follow the taps; a typed or suggested weight is split into the fewest plates */
+const PL=[10,5,2.5,1.25],PC=['#3ddc5a','#f4f4f0','#ff3355','#b8bec4'],PH=[34,30,24,19];
+let cnt=[0,0,0,0];
+function greedy(w){let r=w/2+1e-9;return PL.map(p=>{const n=Math.floor(r/p);r-=n*p;return n})}
+function drawPlates(){
+  document.querySelectorAll('#plates .plate').forEach((b,i)=>{
+    const n=cnt[i],C=2*Math.PI*47,gap=n>1?6:0,seg=n?(C-gap*n)/n:0;
+    b.querySelector('.ring').innerHTML='<circle class="tr" cx="50" cy="50" r="47"/>'+(n?`<circle class="sg" cx="50" cy="50" r="47" stroke-dasharray="${n>1?seg+' '+gap:C+' 0'}"/>`:'');
+    b.querySelector('.cnt').textContent=n?n+'×':'';
+  });
+  const side=cnt.reduce((a,n,k)=>a+n*PL[k],0);
+  $('perSide').textContent=fmt(side)+' kg';
+  const sv=$('sleeve'),W=sv.clientWidth||220,H=40,cy=H/2;let x=W-14,g='';
+  const list=[];PL.forEach((p,k)=>{for(let j=0;j<cnt[k];j++)list.push(k)});
+  g+=`<rect x="0" y="${cy-2.5}" width="${W}" height="5" rx="2.5" fill="#8b9490"/><rect x="${W-12}" y="${cy-5}" width="12" height="10" rx="2" fill="#6c7470"/>`;
+  const pw=Math.max(5,Math.min(10,(W-40)/Math.max(list.length,1)-2));
+  list.forEach(k=>{x-=pw+2;g+=`<rect x="${x}" y="${cy-PH[k]/2}" width="${pw}" height="${PH[k]}" rx="2" fill="#2b2e31" stroke="#121314"/><rect x="${x+1}" y="${cy+PH[k]/2-4}" width="${pw-2}" height="2.5" fill="${PC[k]}"/>`});
+  if(!list.length)g+=`<text x="${W-20}" y="${cy-8}" text-anchor="end" font-size="12" fill="rgb(239 255 240/.6)">leer</text>`;
+  g+=`<rect x="${Math.max(0,x-6)}" y="${cy-8}" width="5" height="16" rx="1.5" fill="#6c7470"/>`;
+  sv.innerHTML=g;
+}
+function fillInputs(){
+  const ex=cur(),n=inAct(ex.id).length,p=plan(ex.id,n);
+  $('w').value=fmt(p.w);$('r').value=p.r;
+  cnt=greedy(p.w);drawPlates();
+  const prev=lastSession(ex.id);
+  $('sugg').textContent=prev?`Letztes Mal (${dayLabel(prev.s.date)}): `+prev.l.map(s=>fmt(s.w)+'×'+s.r).join(' · '):'Noch kein früheres Training';
+  setMinus(false);
+}
+const TR='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function card(){
+  const ex=cur(),i=S.ex.indexOf(ex),td=inAct(ex.id),n=td.length,cnt=Math.max(SETS,n+1);
+  $('exName').textContent=ex.name;
+  $('mus').textContent=musLabel(ex);
+  $('body').innerHTML=body(musOf(ex));
+  $('body').title=musLabel(ex);
+  $('pos').textContent=`${eqOf(ex)==='kh'?'Kurzhantel':'Langhantel'} · Übung ${i+1} von ${S.ex.length}`;
+  let h='';
+  for(let k=0;k<cnt;k++){
+    const p=plan(ex.id,k),cls=k<n?'done':k===n?'now':'plan';
+    h+=`<div class="slot ${cls}"><small>${k<SETS?'Satz '+(k+1):'Zusatzsatz'}${k<n?' ✓':''}</small><b>${fmt(p.w)} × ${p.r}</b>${k<n?`<button class="trash" data-id="${esc(td[k].id)}" aria-label="Satz ${k+1} löschen">${TR}</button>`:''}</div>`;
+  }
+  if(skipped(ex.id))h=`<div class="slot skipnote" style="grid-column:1/-1"><small>Heute übersprungen</small><b>Keine Werte eingetragen</b></div>`;
+  $('slots').innerHTML=h;
+  $('skipEx').innerHTML=skipped(ex.id)?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Doch machen</span>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M19 5v14"/></svg><span>Überspringen</span>';
+  $('skipEx').hidden=!skipped(ex.id)&&n>0;
+  $('slots').style.gridTemplateColumns=`repeat(${Math.min(cnt,4)},minmax(0,1fr))`;
+  updSave();
+}
+function updSave(){
+  const n=inAct(S.cur).length;
+  const kh=typeof eqOf==='function'&&eqOf(cur())==='kh';
+  $('save').innerHTML=`${n<SETS?'Satz '+(n+1)+' speichern':'Zusatzsatz speichern'}<small>${esc($('w').value)} kg${kh&&num()%2===0&&num()>0?' (2 × '+fmt(num()/2)+' kg)':''} × ${esc($('r').value)} Wdh.</small>`;
+  if(typeof drawEq==='function')drawEq();
+}
+function head(){
+  const a=act(),past=a.date!==TK();
+  const done=S.ex.filter(e=>isDone(e.id)).length;
+  $('title').textContent=past?'Training nachtragen':'Training heute';
+  $('dateLine').textContent=(past?longLabel(a.date)+' (nachgetragen)':longLabel(a.date)+(a.pending?' · noch nicht gestartet':''))+` · ${done} von ${S.ex.length} Übungen erledigt`;
+  $('backBar').hidden=!past;
+  $('newT').hidden=past;
+  $('sumB').hidden=!(a.id&&S.sets.some(x=>x.sid===a.id));
+}
+function order(){
+  $('order').innerHTML=S.ex.map((e,i)=>{const n=inAct(e.id).length,sk=skipped(e.id);const cls=(e.id===S.cur?'act ':'')+(n>=SETS||sk?'fin':'');
+    return `<li class="${cls}"><button data-id="${esc(e.id)}" aria-current="${e.id===S.cur}"><span class="n">${i+1}</span><span class="nm">${esc(e.name)}<span class="mb" title="${esc(musLabel(e))}">${body(musOf(e))}</span><small class="ml">${esc(musLabel(e))}</small></span>${sk?'<span class="skip">übersprungen</span>':`<span class="dots" aria-label="${n} von ${SETS} Sätzen">${Array.from({length:SETS},(_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span>`}</button></li>`}).join('');
+}
+
+function history(){
+  const ss=S.ses.slice().sort(ord),rows=[];
+  for(const s of ss){const l=S.sets.filter(x=>x.sid===s.id&&x.ex===S.cur).sort((a,b)=>a.t-b.t);if(l.length)rows.push({s,l})}
+  const all=rows.flatMap(r=>r.l);
+  const pts=rows.map(({s,l})=>({k:s.date,top:Math.max(...l.map(x=>x.w)),e1:Math.max(...l.map(x=>E1(x.w,x.r)))}));
+  const best=all.reduce((b,s)=>!b||s.w>b.w||(s.w===b.w&&s.r>b.r)?s:b,null);
+  const bestE=pts.length?Math.max(...pts.map(p=>p.e1)):0;
+  const delta=pts.length>1?pts[pts.length-1].top-pts[0].top:null;
+  $('histH').textContent='Verlauf · '+cur().name;
+  $('stats').innerHTML=all.length?`
+   <div class="stat pr"><b>${fmt(best.w)} kg × ${best.r}</b><small>Bester Satz</small></div>
+   <div class="stat"><b>${fmt(Math.round(bestE*2)/2)} kg</b><small>Geschätztes 1RM (Epley)</small></div>
+   <div class="stat"><b>${delta===null?'–':(delta>=0?'+':'−')+fmt(Math.abs(delta))+' kg'}</b><small>Seit ${pts.length} Trainings</small></div>`:'<p class="note">Noch keine Daten. Nach dem ersten Satz erscheint hier der Verlauf.</p>';
+  const aid=act().id;
+  $('rows').innerHTML=rows.slice().reverse().map(({s,l})=>`<tr${s.id===aid?' class="now"':''}><td class="d"><button class="open" data-sid="${esc(s.id)}">${esc(dayLabel(s.date))}<span aria-hidden="true">›</span></button></td><td class="s">${l.map(x=>fmt(x.w)+'×'+x.r).join(' · ')}</td><td class="n">${fmt(l.reduce((a,x)=>a+x.w*x.r,0))} kg</td></tr>`).join('')||'<tr><td colspan="3" class="note">Keine Einträge.</td></tr>';
+  drawChart(pts);
+}
+let lastPts=[];
+function drawChart(pts){
+  lastPts=pts;const s=$('chart'),W=s.clientWidth,H=s.clientHeight;
+  $('fig').style.display=pts.length>1?'':'none';
+  if(pts.length<2||!W)return;
+  const P=pts.slice(-14),m={l:36,r:W<520?60:64,t:22,b:26};
+  const vals=P.flatMap(p=>[p.top,p.e1]);let lo=Math.min(...vals),hi=Math.max(...vals);
+  const span=Math.max(5,hi-lo);lo=Math.max(0,Math.floor((lo-span*.15)/5)*5);hi=Math.ceil((hi+span*.1)/5)*5;
+  const x=i=>m.l+(W-m.l-m.r)*i/(P.length-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  const st=(hi-lo)/5>=10?10:5;let g='';
+  for(let v=lo;v<=hi;v+=st){g+=`<line x1="${m.l}" x2="${W-m.r+8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`}
+  const every=Math.ceil(P.length/(W<520?4:7));
+  P.forEach((p,i)=>{if(i%every===0||i===P.length-1){const [,mm,dd]=p.k.split('-');g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${+dd}.${+mm}.</text>`}});
+  const line=k=>P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join('');
+  g+=`<path d="${line('e1')}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  g+=`<path d="${line('top')}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  g+=P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.top)}" r="${i===P.length-1?6:3.5}" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  const L=P[P.length-1],xl=x(P.length-1)+10;
+  g+=`<text class="lab" x="${xl}" y="${y(L.top)+5}">${fmt(L.top)} kg</text>`;
+  g+=`<text x="${xl}" y="${y(L.e1)+(Math.abs(y(L.e1)-y(L.top))<18?-14:5)}" style="fill:var(--blue)">1RM</text>`;
+  g+=`<text x="${m.l}" y="12">${W<520?'Top-Satz (grün), 1RM geschätzt (blau)':'Schwerster Satz pro Training (grün), geschätztes 1RM (blau)'}</text>`;
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>drawChart(lastPts));ro.observe($('fig'));
+const ro2=new ResizeObserver(()=>drawPlates());ro2.observe($('sleeve'));
+
+function render(){head();card();fillInputs();updSave();order();history();$('sampleNote').style.display=S.sample?'':'none'}
+
+const num=()=>parseFloat(String($('w').value).replace(',','.'))||0;
+$('plates').addEventListener('click',e=>{
+  const b=e.target.closest('.plate');if(!b)return;
+  const i=PL.indexOf(parseFloat(b.dataset.p));
+  if(minus){if(cnt[i]>0)cnt[i]--;else cnt=greedy(Math.max(0,num()-2*PL[i]))}else cnt[i]++;
+  $('w').value=fmt(snap(Math.max(0,num()+(minus?-1:1)*2*PL[i])));
+  if(minus&&cnt.reduce((a,n,k)=>a+n*PL[k],0)*2!==num())cnt=greedy(num());
+  setMinus(false);updSave();drawPlates();
+});
+$('minus').addEventListener('click',()=>setMinus(!minus));
+$('zero').addEventListener('click',()=>{$('w').value='0';cnt=[0,0,0,0];setMinus(false);updSave();drawPlates()});
+$('rm').addEventListener('click',()=>{$('r').value=Math.max(1,(parseInt($('r').value)||0)-1);updSave()});
+$('rp').addEventListener('click',()=>{$('r').value=(parseInt($('r').value)||0)+1;updSave()});
+$('w').addEventListener('input',()=>{cnt=greedy(num());drawPlates()});
+for(const id of ['w','r']){$(id).addEventListener('input',updSave);$(id).addEventListener('focus',e=>e.target.select())}
+
+let tt;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+const top0=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+
+$('save').addEventListener('click',()=>{
+  const w=num(),r=parseInt($('r').value);
+  if(!(w>=0)||!(r>0)){toast('Bitte Gewicht und Wiederholungen prüfen');return}
+  const a=ensureSes();
+  if(a.skip)a.skip=a.skip.filter(x=>x!==S.cur);
+  const prevAll=setsOf(S.cur),pr=prevAll.length&&!prevAll.some(s=>s.w>w||(s.w===w&&s.r>=r));
+  const td=inAct(S.cur);
+  /* live training: real time; backfilled training: noon of that day, in order */
+  const t=a.date===TK()?Date.now():kDate(a.date).getTime()+12*3600e3+S.sets.filter(s=>s.sid===a.id).length*60000;
+  S.sets.push({id:uid(),sid:a.id,ex:S.cur,w,r,t});
+  let done=false;const n=td.length+1;let msg=pr?'Neuer Bestwert: '+fmt(w)+' kg × '+r:'Satz '+n+' gespeichert';
+  if(n===SETS){
+    const nxt=advance();msg+=nxt?' · weiter mit '+nxt.name:' · Training komplett';if(!nxt)done=true
+  }
+  persist();render();toast(msg);if(done)setTimeout(showSummary,500);
+});
+$('slots').addEventListener('click',e=>{
+  const b=e.target.closest('.trash');if(!b)return;
+  S.sets=S.sets.filter(s=>s.id!==b.dataset.id);
+  S.ses=S.ses.filter(s=>s.id===S.active||(s.skip&&s.skip.length)||S.sets.some(x=>x.sid===s.id));
+  persist();render();toast('Satz gelöscht');
+});
+$('skipEx').addEventListener('click',()=>{
+  const id=S.cur,name=cur().name;
+  if(skipped(id)){const a=act();a.skip=a.skip.filter(x=>x!==id);persist();render();toast(name+' wieder offen');return}
+  const a=ensureSes();(a.skip??=[]).push(id);
+  const nxt=advance();persist();render();toast(name+' übersprungen'+(nxt?' · weiter mit '+nxt.name:' · Training komplett'));top0();
+  if(!nxt&&S.sets.some(x=>x.sid===act().id))setTimeout(showSummary,500);
+});
+$('order').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.id;persist();render();top0()});
+
+/* new training / backfill / reopen */
+function openSession(id){S.active=id;S.cur=S.ex[0].id;const s=sesById(id);if(s){const f=S.ex.find(e=>!isDone(e.id));if(f)S.cur=f.id}persist();render();top0()}
+$('newT').addEventListener('click',()=>{
+  const a=act();
+  if(a.id&&S.sets.some(s=>s.sid===a.id)){S.active=null;S.cur=S.ex[0].id;persist();render();top0();toast('Neues Training gestartet')}
+  else toast('Das aktuelle Training ist noch leer');
+});
+$('backT').addEventListener('click',()=>{S.active=null;S.cur=S.ex[0].id;persist();render();top0()});
+$('pastT').addEventListener('click',()=>{const d=new Date();d.setDate(d.getDate()-1);$('pastDate').value=dayKey(d);$('pastDate').max=TK();$('dlg2').classList.add('open');$('pastDate').focus()});
+$('pastForm').addEventListener('submit',e=>{
+  e.preventDefault();const k=$('pastDate').value;if(!k)return;
+  if(k===TK()){$('dlg2').classList.remove('open');S.active=(S.ses.filter(s=>s.date===k).sort(ord).pop()||{}).id||null;openSession(S.active);return}
+  const ex=S.ses.filter(s=>s.date===k).sort(ord).pop();
+  let s=ex;if(!s){s={id:uid(),date:k,c:kDate(k).getTime()+12*3600e3};S.ses.push(s)}
+  $('dlg2').classList.remove('open');openSession(s.id);
+  toast(ex?'Training vom '+dayLabel(k)+' geöffnet':'Training für '+dayLabel(k)+' angelegt');
+});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.open');if(!b)return;const s=sesById(b.dataset.sid);if(!s)return;if(s.date===TK()){S.active=s.id;persist();render();top0()}else openSession(s.id)});
+
+const EQN={lh:'Langhantel',kh:'Kurzhantel'};
+function editor(){
+  $('exListV').hidden=false;$('exForm').hidden=true;
+  $('ed').innerHTML=S.ex.map((e,i)=>`<li><span><span class="en">${i+1}. ${esc(e.name)}</span><span class="em"><span class="eq">${EQN[eqOf(e)]}</span>${esc(musLabel(e))||'keine Muskelgruppe'}</span></span><button data-a="up" data-i="${i}" aria-label="${esc(e.name)} nach oben" ${i?'':'disabled'}>↑</button><button data-a="dn" data-i="${i}" aria-label="${esc(e.name)} nach unten" ${i<S.ex.length-1?'':'disabled'}>↓</button><button data-a="ed" data-i="${i}" aria-label="${esc(e.name)} bearbeiten"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></li>`).join('');
+}
+let fx=null,fEq='lh',fMus=[];
+function formDraw(){
+  document.querySelectorAll('#exEq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.eq===fEq));
+  $('exEqN').textContent=fEq==='kh'?'Gewicht per Tipp: zwei Kurzhanteln zu 1 bis 5 kg, gezählt wird das Gesamtgewicht (z. B. 2 × 3 kg = 6 kg).':'Gewicht per Scheiben 10 / 5 / 2,5 / 1,25 kg je Seite.';
+  document.querySelectorAll('#exMus .mchip').forEach(b=>b.setAttribute('aria-pressed',fMus.includes(b.dataset.m)));
+  $('exBody').innerHTML=body(fMus);$('exMusL').textContent=fMus.map(k=>MUS[k]).join(' · ')||'Keine Muskelgruppe gewählt';
+}
+function openForm(i){
+  fx=i;const e=i===null?null:S.ex[i];
+  $('exFormH').textContent=e?'Übung bearbeiten':'Neue Übung';
+  $('exNm').value=e?e.name:'';
+  $('exHow').value=e?howOf(e).s.join('\n'):'';fEq=e?eqOf(e):'lh';fMus=e?musOf(e).slice():[];
+  $('exDel').hidden=!e||S.ex.length<2;
+  $('exListV').hidden=true;$('exForm').hidden=false;formDraw();$('exNm').focus();
+}
+$('editOrder').addEventListener('click',()=>{editor();$('dlg').classList.add('open')});
+$('ed').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a==='ed'){openForm(i);return}
+  if(a==='up')[S.ex[i-1],S.ex[i]]=[S.ex[i],S.ex[i-1]];
+  if(a==='dn')[S.ex[i+1],S.ex[i]]=[S.ex[i],S.ex[i+1]];
+  persist();editor();render();
+});
+$('exNew').addEventListener('click',()=>openForm(null));
+$('exEq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fEq=b.dataset.eq;formDraw()});
+$('exMus').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(!b)return;const m=b.dataset.m;fMus=fMus.includes(m)?fMus.filter(x=>x!==m):[...fMus,m];formDraw()});
+$('exCancel').addEventListener('click',editor);
+$('exForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('exNm').value.trim();if(!n){$('exNm').focus();return}
+  const hw=$('exHow').value.split('\n').map(t=>t.trim()).filter(Boolean).slice(0,12).map(t=>t.slice(0,300));
+  const def=fx!==null&&GUIDE[S.ex[fx].id]&&GUIDE[S.ex[fx].id].s.join('\n')===hw.join('\n');
+  if(fx===null){const x={id:uid(),name:n,eq:fEq,m:fMus,howto:hw};S.ex.push(x);toast('Übung angelegt')}
+  else{Object.assign(S.ex[fx],{name:n,eq:fEq,m:fMus,howto:def?undefined:hw});toast('Übung gespeichert')}
+  persist();editor();render();
+});
+let delArmed=false;
+$('exDel').addEventListener('click',()=>{
+  const sp=$('exDel').querySelector('span');
+  if(!delArmed){delArmed=true;sp.textContent='Wirklich?';$('exDel').classList.add('armed');setTimeout(()=>{delArmed=false;sp.textContent='Löschen';$('exDel').classList.remove('armed')},3000);return}
+  const x=S.ex[fx];S.ex.splice(fx,1);if(S.cur===x.id)S.cur=S.ex[0].id;persist();editor();render();toast(x.name+' entfernt (Verlauf bleibt erhalten)');
+});
+const closeDlg=()=>{$('dlg').classList.remove('open');$('dlg2').classList.remove('open')};
+$('close').addEventListener('click',closeDlg);
+$('cancel2').addEventListener('click',closeDlg);
+for(const d of ['dlg','dlg2'])$(d).addEventListener('click',e=>{if(e.target.id===d)closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+
+let armed=false;
+$('clearSample').addEventListener('click',e=>{
+  const sp=$('clearSample').querySelector('span');if(!armed){armed=true;sp.textContent='Sicher?';$('clearSample').classList.add('armed');setTimeout(()=>{armed=false;sp.textContent='Löschen';$('clearSample').classList.remove('armed')},3000);return}
+  S.sets=[];S.ses=[];S.active=null;S.sample=false;S.cur=S.ex[0].id;persist();render();toast('Beispieldaten gelöscht');
+});
+
+/* menu: profile, export, import */
+S.profile??={};
+function stats(){const tr=S.ses.filter(x=>S.sets.some(y=>y.sid===x.id)).length;const vol=S.sets.reduce((a,x)=>a+x.w*x.r,0);return {tr,sets:S.sets.length,vol}}
+function drawMenu(){
+  const pr=S.profile,st=stats();
+  $('prName').value=pr.name||'';
+  document.querySelectorAll('#prSex button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(pr.sex||'m')));$('prKg').value=pr.kg?fmt(pr.kg):'';$('prCm').value=pr.cm||'';
+  $('pName').textContent=pr.name||'Dein Name';
+  $('ini').textContent=(pr.name||'?').trim().charAt(0).toUpperCase()||'?';
+  $('pSum').textContent=[pr.kg?fmt(pr.kg)+' kg':'',pr.cm?pr.cm+' cm':''].filter(Boolean).join(' · ')||'Profil ausfüllen';
+  $('kpis').innerHTML=`<div><b>${st.tr}</b><small>Trainings</small></div><div><b>${st.sets}</b><small>Sätze</small></div><div><b>${st.vol>=1000?fmt(Math.round(st.vol/100)/10)+' t':fmt(st.vol)+' kg'}</b><small>Bewegt</small></div>`;
+  $('lastExp').textContent=S.lastExport?'Letzte Sicherung: '+new Date(S.lastExport).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Noch keine Sicherung erstellt.';
+}
+function openMenu(v){$('drawer').classList.toggle('open',v);$('drawer').setAttribute('aria-hidden',!v);$('scrim').hidden=!v;$('menuB').setAttribute('aria-expanded',v);if(v){drawMenu();$('menuX').focus()}}
+$('menuB').addEventListener('click',()=>openMenu(true));
+$('menuX').addEventListener('click',()=>openMenu(false));
+$('scrim').addEventListener('click',()=>openMenu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+$('prName').addEventListener('input',e=>{S.profile.name=e.target.value.trim();persist();drawMenu()});
+$('prKg').addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));S.profile.kg=v>0?v:null;persist();drawMenu()});
+$('prSex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.profile.sex=b.dataset.s;persist();drawMenu();render()});
+$('prCm').addEventListener('change',e=>{const v=parseInt(e.target.value);S.profile.cm=v>80&&v<250?v:null;persist();drawMenu()});
+const dump=()=>JSON.stringify({app:'satztracker',version:3,exported:new Date().toISOString(),data:{ex:S.ex,ses:S.ses,sets:S.sets,profile:S.profile}},null,1);
+const markExp=()=>{S.lastExport=Date.now();persist();drawMenu()};
+let dl=null;
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+$('expF').addEventListener('click',async()=>{
+  const name='satztracker-'+TK()+'.json',json=dump();
+  try{
+    if(dl){await dl.save({filename:name,data:json})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+    markExp();toast('Sicherung exportiert');
+  }catch(e){toast('Export abgebrochen, nutze „Kopieren“')}
+});
+$('expC').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(dump());markExp();toast('Sicherung kopiert')}
+  catch(e){$('impT').value=dump();$('impT').closest('details').open=true;$('impT').select();toast('Text unten markiert, bitte kopieren')}
+});
+function load(text){
+  let o;try{o=JSON.parse(text)}catch(e){toast('Datei ist keine gültige Sicherung');return}
+  const d=o&&o.data;
+  if(!d||!Array.isArray(d.ex)||!Array.isArray(d.sets)||!Array.isArray(d.ses)||!d.ex.length){toast('Datei ist keine gültige Sicherung');return}
+  const ok=d.sets.every(x=>x&&typeof x.w==='number'&&typeof x.r==='number'&&typeof x.t==='number'&&typeof x.ex==='string');
+  if(!ok){toast('Sicherung enthält ungültige Sätze');return}
+  S={ex:d.ex.map(e=>({id:String(e.id),name:String(e.name).slice(0,40),m:Array.isArray(e.m)?e.m.filter(k=>MUS[k]):undefined,eq:e.eq==='kh'?'kh':e.eq==='lh'?'lh':undefined,howto:Array.isArray(e.howto)?e.howto.map(t=>String(t).slice(0,300)).slice(0,12):undefined})),ses:d.ses.map(x=>({id:String(x.id),date:String(x.date),c:+x.c||0,skip:Array.isArray(x.skip)?x.skip.map(String):undefined})),sets:d.sets.map(x=>({id:String(x.id),sid:String(x.sid),ex:x.ex,w:x.w,r:x.r,t:x.t})),profile:d.profile&&typeof d.profile==='object'?{name:String(d.profile.name||'').slice(0,30),kg:+d.profile.kg||null,cm:+d.profile.cm||null,sex:d.profile.sex==='w'?'w':'m'}:{},cur:String(d.ex[0].id),active:null,sample:false,skin:S.skin};
+  persist();render();drawMenu();openMenu(false);toast(`Geladen: ${stats().tr} Trainings, ${S.sets.length} Sätze`);
+}
+$('impF').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>load(String(r.result));r.readAsText(f);e.target.value=''});
+$('impGo').addEventListener('click',()=>{const t=$('impT').value.trim();if(t)load(t)});
+let wipeArmed=false;
+$('wipe').addEventListener('click',()=>{
+  const sp=$('wipe').querySelector('span');
+  if(!wipeArmed){wipeArmed=true;sp.textContent='Wirklich alles löschen?';$('wipe').classList.add('armed');setTimeout(()=>{wipeArmed=false;sp.textContent='Alle Trainings löschen';$('wipe').classList.remove('armed')},3000);return}
+  S.sets=[];S.ses=[];S.active=null;S.sample=false;S.cur=S.ex[0].id;persist();render();drawMenu();toast('Alle Trainings gelöscht');
+});
+
+const SKC={'':'#03200a',pink:'#1c0412',rot:'#160404',schwarz:'#070707',neon:'#07071a'};
+function applySkin(){const k=S.skin||'';if(k)document.documentElement.dataset.skin=k;else delete document.documentElement.dataset.skin;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=SKC[k]||SKC[''];
+  document.querySelectorAll('#skins .sk').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));drawChart(lastPts)}
+$('skins').addEventListener('click',e=>{const b=e.target.closest('.sk');if(!b)return;S.skin=b.dataset.s;persist();applySkin()});
+applySkin();
+
+/* end-of-training summary */
+function summary(){
+  const a=act();if(!a.id)return null;
+  const before=S.sets.filter(x=>x.sid!==a.id&&ord(sesById(x.sid)||{date:'0',c:0},a)<0);
+  const rows=[],mus=new Set();let vol=0,pvol=0,nRec=0,nBig=0,best=null;
+  for(const e of S.ex){
+    const l=inAct(e.id);
+    if(!l.length){if(skipped(e.id))rows.push({e,skip:true});continue}
+    musOf(e).forEach(m=>mus.add(m));
+    const top=Math.max(...l.map(x=>x.w)),v=l.reduce((s,x)=>s+x.w*x.r,0);vol+=v;
+    const p=lastSession(e.id),ptop=p?Math.max(...p.l.map(x=>x.w)):null;if(p)pvol+=p.l.reduce((s,x)=>s+x.w*x.r,0);
+    const prevMax=before.filter(x=>x.ex===e.id).reduce((m,x)=>Math.max(m,x.w),-1);
+    const rec=prevMax>=0&&top>prevMax,d=ptop===null?null:top-ptop,big=d!==null&&d>0&&(d>=5||d>=ptop*.1);
+    if(rec)nRec++;if(big)nBig++;
+    if(d!==null&&d>0&&(!best||d/ptop>best.r))best={e,d,r:d/ptop};
+    rows.push({e,l,top,d,rec,big});
+  }
+  return {a,rows,mus:[...mus],vol,pvol,nRec,nBig,best,sets:S.sets.filter(x=>x.sid===a.id).length};
+}
+function showSummary(){
+  const sm=summary();if(!sm||!sm.sets){toast('Noch keine Sätze in diesem Training');return}
+  const nm=(S.profile&&S.profile.name)||'';
+  let h,p;
+  if(sm.nRec){h=sm.nRec>1?sm.nRec+' neue Rekorde!':'Neuer Rekord!';p=`${nm?nm+', d':'D'}as war ein Rekord-Training. `+(sm.best?`${sm.best.e.name} +${fmt(sm.best.d)} kg, so schwer warst du noch nie unterwegs.`:'Stark!')}
+  else if(sm.nBig){h='Krasse Steigerung!';p=`${nm?nm+', ':''}${sm.best.e.name} +${fmt(sm.best.d)} kg gegenüber dem letzten Mal. Genau so wächst Kraft.`}
+  else if(sm.best){h='Stark gemacht!';p=`${nm?nm+', d':'D'}u hast dich gesteigert. Dranbleiben zahlt sich aus.`}
+  else{h='Durchgezogen!';p=`${nm?nm+', ':''}Training erledigt. Konstanz ist der halbe Erfolg.`}
+  $('sumH').textContent=h;$('sumP').textContent=p;
+  $('sumDate').textContent=longLabel(sm.a.date);
+  $('sumBody').innerHTML=body(sm.mus);
+  $('sumList').innerHTML=sm.rows.map(r=>r.skip?`<li class="skip"><span class="nm">${esc(r.e.name)}</span><span class="w">–</span><span class="d">übersprungen</span></li>`:
+    `<li><span class="nm">${esc(r.e.name)}</span><span class="w">${fmt(r.top)} kg</span><span class="d">${r.l.map(x=>fmt(x.w)+'×'+x.r).join(' · ')} ${r.rec?'<span class="tag rec">Rekord</span>':''}${r.d===null?'<span class="tag dn">Erstes Mal</span>':r.d>0?`<span class="tag up">▲ +${fmt(r.d)} kg</span>`:r.d<0?`<span class="tag dn">▼ ${fmt(r.d)} kg</span>`:'<span class="tag dn">= gehalten</span>'}</span></li>`).join('');
+  const dv=sm.pvol?Math.round((sm.vol/sm.pvol-1)*100):null;
+  $('sumK').innerHTML=`<div><b>${sm.vol>=1000?fmt(Math.round(sm.vol/100)/10)+' t':fmt(sm.vol)+' kg'}</b><small>Bewegt${dv!==null?` (${dv>=0?'+':''}${dv} %)`:''}</small></div><div><b>${sm.sets}</b><small>Sätze</small></div><div><b>${sm.rows.filter(r=>!r.skip).length}</b><small>Übungen</small></div>`;
+  $('sum').hidden=false;$('sumX').focus();
+  if(sm.nRec||sm.nBig)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('conf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
+  const cs=getComputedStyle(document.documentElement),cols=[cs.getPropertyValue('--lime').trim()||'#c6ff3d','#ffffff',cs.getPropertyValue('--brand').trim()||'#085F12'];
+  const P=Array.from({length:120},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.3,s:5+Math.random()*7,c:cols[Math.floor(Math.random()*3)]}));
+  let f=0;(function tick(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<170&&!$('sum').hidden)requestAnimationFrame(tick);else x.clearRect(0,0,W,H)})();
+}
+const closeSum=()=>{$('sum').hidden=true};
+$('sumX').addEventListener('click',closeSum);$('sumOk').addEventListener('click',closeSum);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSum()});
+$('sumB').addEventListener('click',showSummary);
+
+const KHDEF=['bizeps','seit'];
+const eqOf=e=>e.eq||(KHDEF.includes(e.id)?'kh':'lh');
+function drawEq(){
+  const kh=eqOf(cur())==='kh';
+  document.querySelector('.wbox').classList.toggle('kh',kh);
+  $('dbs').hidden=!kh;
+  const w=num();document.querySelectorAll('.dbb').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k*2===w));
+}
+$('dbs').addEventListener('click',e=>{const b=e.target.closest('.dbb');if(!b)return;$('w').value=fmt(2*b.dataset.k);drawEq();updSave()});
+$('w').addEventListener('input',drawEq);
+
+/* how-to guides */
+const GUIDE={
+ knie:{s:['Stange auf dem oberen Rücken ablegen, nicht im Nacken. Hände etwas breiter als schulterbreit, Ellenbogen zeigen nach unten.','Füße etwa schulterbreit, Fußspitzen leicht nach außen.','Tief einatmen, Bauch und Rücken fest anspannen, Brust raus.','Hüfte nach hinten und unten senken, die Knie folgen der Richtung der Fußspitzen.','So tief gehen, bis die Oberschenkel mindestens parallel zum Boden sind.','Über die ganze Fußsohle kraftvoll nach oben drücken und oben ausatmen.'],e:['Knie fallen nach innen','Fersen heben ab','Rücken rundet sich unten']},
+ lunge:{s:['Stange wie bei der Kniebeuge auf dem oberen Rücken ablegen und aufrecht stehen.','Einen großen Schritt nach vorn machen.','Das hintere Knie kontrolliert Richtung Boden senken, beide Knie etwa im 90-Grad-Winkel.','Das vordere Knie bleibt über dem Fuß und knickt nicht nach innen.','Über die vordere Ferse zurück in den Stand drücken, dann die Seite wechseln.'],e:['Schritt zu kurz, Knie schiebt weit über die Zehen','Oberkörper kippt nach vorn','Vorderes Knie knickt nach innen']},
+ rudern:{s:['Stange schulterbreit im Obergriff greifen, Knie leicht gebeugt.','Oberkörper mit geradem Rücken etwa 45 Grad nach vorn neigen.','Stange zum unteren Bauch ziehen, Ellenbogen eng am Körper.','Oben die Schulterblätter zusammenziehen und kurz halten.','Stange kontrolliert absenken, bis die Arme gestreckt sind.'],e:['Schwung aus dem Rücken','Rundrücken','Schultern zu den Ohren ziehen']},
+ hip:{s:['Oberen Rücken an eine Bank lehnen, die gepolsterte Stange liegt über der Hüfte.','Füße hüftbreit aufstellen, so dass die Knie oben etwa 90 Grad gebeugt sind.','Kinn leicht zur Brust, Bauch anspannen.','Hüfte nach oben drücken, bis Oberkörper und Oberschenkel eine Linie bilden.','Po oben fest anspannen, dann kontrolliert absenken.'],e:['Hohlkreuz in der oberen Position','Füße zu weit weg, dann arbeitet der Beinbeuger','Kopf in den Nacken legen']},
+ french:{s:['Auf eine Flachbank legen, Stange mit gestreckten Armen über der Brust, Griff etwa schulterbreit.','Oberarme leicht Richtung Kopf neigen und dort fixieren.','Nur die Ellenbogen beugen und die Stange langsam Richtung Stirn senken.','Die Ellenbogen zeigen nach oben und gehen nicht auseinander.','Mit dem Trizeps zurück in die Streckung drücken.'],e:['Ellenbogen wandern nach außen','Oberarme bewegen sich mit','Zu schnell absenken, Vorsicht am Kopf']},
+ bizeps:{s:['Aufrecht stehen, Kurzhanteln seitlich, Handflächen zeigen nach vorn.','Ellenbogen eng am Körper fixieren.','Hanteln bis etwa auf Schulterhöhe beugen und oben kurz anspannen.','Langsam und vollständig wieder absenken.'],e:['Schwung aus Rücken oder Hüfte','Ellenbogen wandern nach vorn','Nur halbe Bewegung']},
+ seit:{s:['Aufrecht stehen, Kurzhanteln seitlich, Ellenbogen leicht gebeugt.','Arme seitlich bis etwa Schulterhöhe heben, die Ellenbogen führen die Bewegung.','Handrücken zeigen nach oben, Schultern bleiben unten.','Kurz halten und langsam absenken.'],e:['Schultern zu den Ohren ziehen','Mit Schwung arbeiten','Arme deutlich über Schulterhöhe heben']}
+};
+const howOf=e=>(e.howto&&e.howto.length)?{s:e.howto,e:[]}:(GUIDE[e.id]||{s:[],e:[]});
+function showInfo(ex){
+  const g=howOf(ex);
+  $('infoH').textContent=ex.name;$('infoEq').textContent=eqOf(ex)==='kh'?'Kurzhantel':'Langhantel';
+  $('infoMus').textContent=musLabel(ex);$('infoBody').innerHTML=body(musOf(ex));
+  const st=$('infoSteps');st.innerHTML='';
+  if(g.s.length)g.s.forEach(t=>{const li=document.createElement('li');li.textContent=t;st.appendChild(li)});
+  else{const li=document.createElement('li');li.textContent='Für diese Übung ist noch keine Anleitung hinterlegt. Du kannst sie in den Übungen über den Stift ergänzen.';st.appendChild(li)}
+  const er=$('infoErr');er.innerHTML='';g.e.forEach(t=>{const li=document.createElement('li');li.textContent=t;er.appendChild(li)});
+  $('infoErrW').hidden=!g.e.length;
+  $('dlgInfo').classList.add('open');$('infoX').focus();startAnim(ex);
+}
+
+/* exercise animations: simple 2D rig, two key poses, eased loop */
+const RIG={
+ knie:{base:{T:[114,188],A:[100,186]},a:{H:[106,44],S:[100,62],E:[86,76],W:[94,58],P:[98,112],K:[102,150]},b:{H:[118,86],S:[108,102],E:[92,116],W:[100,98],P:[74,146],K:[128,156]},
+   seg:[['S','P','core',14],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','',8],['E','W','',7]],jt:[['P','glutes',8]],prop:['plate','S',-8,-2,15]},
+ lunge:{base:{},a:{H:[106,44],S:[100,62],E:[86,76],W:[94,58],P:[98,112],K:[102,150],A:[100,186],T:[114,188],K2:[100,150],A2:[100,186],T2:[114,188]},b:{H:[104,74],S:[100,92],E:[86,106],W:[94,88],P:[98,140],K:[132,152],A:[130,186],T:[144,188],K2:[84,180],A2:[60,180],T2:[52,188]},
+   seg:[['S','P','core',14],['P','K2','quads',11],['K2','A2','',8],['A2','T2','',6],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','',8],['E','W','',7]],jt:[['P','glutes',8]],prop:['plate','S',-8,-2,15]},
+ rudern:{base:{P:[84,116],K:[106,150],A:[100,186],T:[114,188],S:[128,84],H:[142,72]},a:{E:[128,110],W:[128,136]},b:{E:[104,98],W:[112,122]},
+   seg:[['S','P','back',14],['P','K','',11],['K','A','',9],['A','T','',6],['S','E','back',8],['E','W','biceps',7]],jt:[['P','glutes',7]],prop:['plate','W',0,0,17]},
+ hip:{bench:[24,138,50,14],base:{H:[40,130],S:[60,138],A:[142,186],T:[156,188]},a:{P:[98,174],K:[136,150],E:[80,154],W:[98,162]},b:{P:[104,140],K:[140,138],E:[84,130],W:[104,128]},
+   seg:[['S','P','core',14],['P','K','quads',11],['K','A','',9],['A','T','',6],['S','E','',8],['E','W','',7]],jt:[['P','glutes',10]],prop:['plate','W',0,-4,17]},
+ french:{bench:[30,150,100,12],base:{H:[36,138],S:[54,142],P:[106,142],K:[138,136],A:[146,186],T:[160,188]},a:{E:[58,104],W:[60,70]},b:{E:[62,104],W:[32,116]},
+   seg:[['S','P','core',14],['P','K','quads',11],['K','A','',9],['A','T','',6],['S','E','triceps',9],['E','W','',7]],jt:[],prop:['plate','W',0,0,10]},
+ bizeps:{base:{H:[106,44],S:[100,62],P:[98,112],K:[102,150],A:[100,186],T:[114,188],E:[100,94]},a:{W:[104,126]},b:{W:[118,70]},
+   seg:[['S','P','core',14],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','biceps',9],['E','W','',7]],jt:[],prop:['db','W',0,0,0]},
+ seit:{base:{H:[100,42],N:[100,62],M:[100,112],S:[86,64],S2:[114,64],P:[92,112],P2:[108,112],K:[90,150],K2:[110,150],A:[90,186],A2:[110,186]},a:{E:[80,92],W:[80,120],E2:[120,92],W2:[120,120]},b:{E:[60,66],W:[36,68],E2:[140,66],W2:[164,68]},
+   seg:[['N','M','core',16],['S','S2','',9],['P','P2','',9],['S','E','delts',10],['E','W','',7],['S2','E2','delts',10],['E2','W2','',7],['P','K','quads',11],['K','A','',8],['P2','K2','quads',11],['K2','A2','',8]],jt:[['S','delts',7],['S2','delts',7]],prop:['db2','W',0,0,0]}
+};
+function pose(r,t){const o={...r.base};for(const k in r.a){const A=r.a[k],B=r.b[k];o[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]}return o}
+function drawRig(id,t,mus){
+  const r=RIG[id];if(!r)return'';const p=pose(r,t),lit=k=>k&&mus.includes(k);
+  let g='<line class="gr" x1="10" y1="190" x2="190" y2="190"/>';
+  if(r.bench){const[x,y,w,h]=r.bench;g+=`<rect class="bench" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><rect class="bench" x="${x+4}" y="${y+h}" width="5" height="${190-y-h}"/><rect class="bench" x="${x+w-9}" y="${y+h}" width="5" height="${190-y-h}"/>`}
+  const[kind0,at0,dx0,dy0,rad0]=r.prop,Q0=p[at0];
+  if(kind0==='plate')g+=`<circle class="plate" cx="${(Q0[0]+dx0).toFixed(1)}" cy="${(Q0[1]+dy0).toFixed(1)}" r="${rad0}"/><circle class="plate2" cx="${(Q0[0]+dx0).toFixed(1)}" cy="${(Q0[1]+dy0).toFixed(1)}" r="${rad0-5}"/>`;
+  for(const[a,b,m,w]of r.seg){const A=p[a],B=p[b];g+=`<line class="${lit(m)?'lo':'lb'}" stroke-width="${w}" x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}"/>`}
+  for(const[a,m,rr]of r.jt){const A=p[a];g+=`<circle class="${lit(m)?'jo':'jb'}" cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="${rr}"/>`}
+  g+=`<circle class="hd" cx="${p.H[0].toFixed(1)}" cy="${p.H[1].toFixed(1)}" r="10"/>`;
+  const[kind,at,dx,dy,rad]=r.prop,P0=p[at];
+  const dbl=Q=>`<rect class="plate" x="${(Q[0]-10).toFixed(1)}" y="${(Q[1]-4).toFixed(1)}" width="20" height="8" rx="2"/><rect class="plate" x="${(Q[0]-12).toFixed(1)}" y="${(Q[1]-7).toFixed(1)}" width="6" height="14" rx="2"/><rect class="plate" x="${(Q[0]+6).toFixed(1)}" y="${(Q[1]-7).toFixed(1)}" width="6" height="14" rx="2"/>`;
+  if(kind==='db')g+=dbl(P0);
+  if(kind==='db2'){g+=dbl(p.W)+dbl(p.W2)}
+  return g;
+}
+let animMus=[],animId=null,animRaf=0,animOn=true,animT0=0;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function animLoop(ts){
+  if(!$('dlgInfo').classList.contains('open')||!animId){animRaf=0;return}
+  if(!animT0)animT0=ts;
+  const ph=((ts-animT0)/2600)%1,t=(1-Math.cos(ph*2*Math.PI))/2;
+  $('animS').innerHTML=drawRig(animId,t,animMus);
+  animRaf=animOn?requestAnimationFrame(animLoop):0;
+}
+function startAnim(ex){
+  animId=RIG[ex.id]?ex.id:null;$('animW').hidden=!animId;if(!animId)return;
+  animMus=musOf(ex);animOn=!RM;animT0=0;setPlayIcon();
+  $('animS').innerHTML=drawRig(animId,RM?1:0,musOf(ex));
+  if(animOn&&!animRaf)animRaf=requestAnimationFrame(animLoop);
+}
+function setPlayIcon(){$('animP').innerHTML=animOn?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>';$('animP').setAttribute('aria-label',animOn?'Animation pausieren':'Animation abspielen')}
+$('animP').addEventListener('click',()=>{animOn=!animOn;setPlayIcon();if(animOn&&!animRaf){animT0=0;animRaf=requestAnimationFrame(animLoop)}});
+$('infoB').addEventListener('click',()=>showInfo(cur()));
+$('infoX').addEventListener('click',()=>$('dlgInfo').classList.remove('open'));
+$('dlgInfo').addEventListener('click',e=>{if(e.target.id==='dlgInfo')$('dlgInfo').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgInfo').classList.remove('open')});
+render();
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
