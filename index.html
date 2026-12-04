@@ -466,6 +466,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const E1=(w,r)=>w*(1+r/30);
 const snap=v=>Math.max(0,Math.round(v/2.5)*2.5);
 
+const DEMO=false; /* App-Build setzt false: ohne Beispieldaten */
 function seed(){
   const base=[['knie','Kniebeugen',60,2.5],['lunge','Lunges',20,2.5],['rudern','Rudern',40,2.5],['hip','Hip Thrust',70,5],['french','Trizeps French Press',20,2.5],['bizeps','Bizeps',12.5,2.5],['seit','Seitheben',7.5,2.5]];
   const ex=base.map(([id,name])=>({id,name}));
@@ -481,7 +482,12 @@ function seed(){
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.ex))S=seed();
+if(!S||!Array.isArray(S.ex)){S=seed();if(!DEMO){S.sets=[];S.ses=[];S.sample=false}}
+if(!DEMO&&S.sample&&Array.isArray(S.ses)){ /* Beispieldaten entfernen, eigene Trainings behalten */
+  const isSample=se=>{const d=new Date(se.c);const xs=S.sets.filter(x=>x.sid===se.id);return d.getHours()===18&&d.getMinutes()===0&&d.getSeconds()===0&&xs.length>0&&xs.every(x=>(x.t-se.c)%150000===0)};
+  const drop=new Set(S.ses.filter(isSample).map(se=>se.id));
+  S.ses=S.ses.filter(se=>!drop.has(se.id));S.sets=S.sets.filter(x=>!drop.has(x.sid));if(drop.has(S.active))S.active=null;S.sample=false;
+}
 if(!Array.isArray(S.ses)){ /* migrate: one training per day */
   S.ses=[];const m={};
   for(const s of S.sets){const k=dayKey(s.t);if(!m[k]){m[k]={id:uid(),date:k,c:s.t};S.ses.push(m[k])}s.sid=m[k].id}
