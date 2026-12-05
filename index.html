@@ -367,7 +367,7 @@ label.ib{cursor:pointer}
 <div class="wrap">
 <header>
 <div><h1 id="title">Training heute</h1><div class="note" id="dateLine"></div></div>
-<div class="tacts"><button class="ib round" id="menuB" title="Menü" aria-label="Menü öffnen" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="ib" id="newT" title="Neues Training starten"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Neu</span></button><button class="ib" id="sumB" title="Trainings-Bilanz" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg><span>Bilanz</span></button><button class="ib" id="pastT" title="Training nachtragen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4"/></svg><span>Nachtragen</span></button></div>
+<div class="tacts"><button class="ib round" id="menuB" title="Menü" aria-label="Menü öffnen" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="ib" id="sumB" title="Trainings-Bilanz" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg><span>Bilanz</span></button><button class="ib" id="pastT" title="Training nachtragen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4"/></svg><span>Nachtragen</span></button></div>
 </header>
 <div class="backbar" id="backBar" hidden><span>Du trägst ein vergangenes Training nach.</span><button class="btn pri" id="backT">Fertig, zurück zu heute</button></div>
 <div class="grid">
@@ -565,6 +565,10 @@ persist();
 const ord=(a,b)=>a.date<b.date?-1:a.date>b.date?1:a.c-b.c;
 const sesById=id=>S.ses.find(s=>s.id===id);
 /* active training: a stored one, or a pending one for today that is created on the first save */
+/* Heute: neueste Sitzung des Tages, sonst wird sie beim ersten Satz angelegt */
+function todayId(){return (S.ses.filter(x=>x.date===TK()).sort((a,b)=>a.c-b.c).pop()||{}).id||null}
+let pastMode=false;
+function syncToday(){if(pastMode)return;const a=sesById(S.active);if(!a||a.date!==TK()){S.active=todayId()}}
 function act(){const s=sesById(S.active);return s||{id:null,date:TK(),c:Infinity,pending:true}}
 const cur=()=>S.ex.find(e=>e.id===S.cur)||S.ex[0];
 const MUS={quads:'Beine',glutes:'Po',back:'Rücken',chest:'Brust',delts:'Schultern',biceps:'Bizeps',triceps:'Trizeps',core:'Bauch'};
@@ -708,7 +712,6 @@ function head(){
   $('title').textContent=past?'Training nachtragen':'Training heute';
   $('dateLine').textContent=(past?longLabel(a.date)+' (nachgetragen)':longLabel(a.date)+(a.pending?' · noch nicht gestartet':''))+` · ${done} von ${S.ex.length} Übungen erledigt`;
   $('backBar').hidden=!past;
-  $('newT').hidden=past;
   $('sumB').hidden=!(a.id&&S.sets.some(x=>x.sid===a.id));
 }
 function order(){
@@ -813,13 +816,8 @@ $('skipEx').addEventListener('click',()=>{
 $('order').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.id;persist();render();top0()});
 
 /* new training / backfill / reopen */
-function openSession(id){S.active=id;S.cur=S.ex[0].id;const s=sesById(id);if(s){const f=S.ex.find(e=>!isDone(e.id));if(f)S.cur=f.id}persist();render();top0()}
-$('newT').addEventListener('click',()=>{
-  const a=act();
-  if(a.id&&S.sets.some(s=>s.sid===a.id)){S.active=null;S.cur=S.ex[0].id;persist();render();top0();toast('Neues Training gestartet')}
-  else toast('Das aktuelle Training ist noch leer');
-});
-$('backT').addEventListener('click',()=>{S.active=null;S.cur=S.ex[0].id;persist();render();top0()});
+function openSession(id){S.active=id;pastMode=!!(sesById(id)&&sesById(id).date!==TK());S.cur=S.ex[0].id;const s=sesById(id);if(s){const f=S.ex.find(e=>!isDone(e.id));if(f)S.cur=f.id}persist();render();top0()}
+$('backT').addEventListener('click',()=>{pastMode=false;S.active=todayId();S.cur=S.ex[0].id;persist();render();top0()});
 $('pastT').addEventListener('click',()=>{const d=new Date();d.setDate(d.getDate()-1);$('pastDate').value=dayKey(d);$('pastDate').max=TK();$('dlg2').classList.add('open');$('pastDate').focus()});
 $('pastForm').addEventListener('submit',e=>{
   e.preventDefault();const k=$('pastDate').value;if(!k)return;
@@ -1118,7 +1116,7 @@ const TOUR=[
  {el:'#save',t:'Satz speichern',x:'Ein Tipp speichert den Satz. Nach dem dritten Satz springt die App automatisch zur nächsten Übung.'},
  {el:'#skipEx',t:'Übung überspringen',x:'Heute keine Lust oder Gerät belegt? Überspringen hakt die Übung ab, ohne Werte einzutragen.'},
  {el:'#ordH',t:'Dein Ablauf',x:'Alle Übungen in deiner Reihenfolge. Tippe eine Übung an, um sie vorzuziehen. Über den Stift änderst du Reihenfolge, Gerät, Muskeln und Anleitung oder legst neue Übungen an.'},
- {el:'#newT',up:1,t:'Training starten oder nachtragen',x:'„Neu“ startet ein neues Training. Mit „Nachtragen“ trägst du ein vergessenes Training für ein früheres Datum ein.'},
+ {el:'#pastT',t:'Training nachtragen',x:'Dein Training wird automatisch unter dem heutigen Datum gespeichert, sobald du den ersten Satz einträgst. Mit „Nachtragen“ trägst du ein vergessenes Training für ein früheres Datum ein.'},
  {el:'#histH',up:'section',t:'Verlauf',x:'Hier siehst du deine Entwicklung je Übung. Tippe auf ein Datum, um das Training zu öffnen und zu korrigieren. Nach jedem Training gibt es eine Bilanz mit Rekorden.'},
  {el:'#menuB',t:'Menü',x:'Im Menü findest du Profil, Farbthemen, Sicherung und Wiederherstellung deiner Daten, den Hinweis zum Datenschutz und diese Tour.'},
  {t:'Los geht\'s!',x:'Alle Daten bleiben auf deinem Gerät. Denk ab und zu an eine Sicherung über das Menü. Viel Spaß beim Training!'}
@@ -1163,7 +1161,9 @@ else if(!S.tourDone)setTimeout(tourStart,500);
 $('infoX').addEventListener('click',()=>$('dlgInfo').classList.remove('open'));
 $('dlgInfo').addEventListener('click',e=>{if(e.target.id==='dlgInfo')$('dlgInfo').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgInfo').classList.remove('open')});
+syncToday();persist();
 render();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const b=S.active;syncToday();if(S.active!==b){persist();render()}}});
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
