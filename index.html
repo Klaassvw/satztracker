@@ -579,7 +579,7 @@ function plan(id,n){
   const r=n<REPS.length?REPS[n]:REPS[REPS.length-1];
   if(n>0)return {w:plan(id,n-1).w,r};
   const p=lastSession(id);
-  return {w:p?p.l[p.l.length-1].w:10,r};
+  return {w:p?p.l[p.l.length-1].w:0,r};
 }
 
 let minus=false;
