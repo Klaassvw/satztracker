@@ -468,7 +468,7 @@ const snap=v=>Math.max(0,Math.round(v/2.5)*2.5);
 
 const DEMO=false; /* App-Build setzt false: ohne Beispieldaten */
 function seed(){
-  const base=[['knie','Kniebeugen',60,2.5],['lunge','Lunges',20,2.5],['rudern','Rudern',40,2.5],['hip','Hip Thrust',70,5],['french','Trizeps French Press',20,2.5],['bizeps','Bizeps Curls',12.5,2.5],['seit','Seitheben',7.5,2.5]];
+  const base=[['knie','Kniebeugen',60,2.5],['lunge','Lunges',20,2.5],['rudern','Rudern',40,2.5],['rudernb','Breites Rudern',35,2.5],['hip','Hip Thrust',70,5],['french','Trizeps French Press',20,2.5],['bizeps','Bizeps Curls',12.5,2.5],['seit','Seitheben',7.5,2.5]];
   const ex=base.map(([id,name])=>({id,name}));
   const sets=[],ses=[],now=new Date();
   for(let s=8;s>=1;s--){
@@ -495,6 +495,7 @@ if(!Array.isArray(S.ses)){ /* migrate: one training per day */
 }
 if(S.sample&&!S.khfix){for(const x of S.sets){if(x.ex==='bizeps')x.w=Math.min(5,Math.max(1,Math.round(x.w/4)));if(x.ex==='seit')x.w=Math.min(5,Math.max(1,Math.round(x.w/3)))}}
 S.khfix=true;
+if(!S.rudernB){if(!S.ex.some(e=>e.id==='rudernb')){const i=S.ex.findIndex(e=>e.id==='rudern');S.ex.splice(i<0?S.ex.length:i+1,0,{id:'rudernb',name:'Breites Rudern'})}S.rudernB=true}
 if(!S.bizepsName){const b=S.ex.find(e=>e.id==='bizeps'&&e.name==='Bizeps');if(b)b.name='Bizeps Curls';S.bizepsName=true}
 if(S.sample&&!S.khx2){for(const x of S.sets){if(x.ex==='bizeps'||x.ex==='seit')x.w*=2}}
 S.khx2=true;
@@ -507,7 +508,7 @@ const sesById=id=>S.ses.find(s=>s.id===id);
 function act(){const s=sesById(S.active);return s||{id:null,date:TK(),c:Infinity,pending:true}}
 const cur=()=>S.ex.find(e=>e.id===S.cur)||S.ex[0];
 const MUS={quads:'Beine',glutes:'Po',back:'Rücken',chest:'Brust',delts:'Schultern',biceps:'Bizeps',triceps:'Trizeps',core:'Bauch'};
-const MDEF={knie:['quads','glutes'],lunge:['quads','glutes'],rudern:['back'],hip:['glutes'],french:['triceps'],bizeps:['biceps'],seit:['delts']};
+const MDEF={knie:['quads','glutes'],lunge:['quads','glutes'],rudern:['back'],rudernb:['back','delts'],hip:['glutes'],french:['triceps'],bizeps:['biceps'],seit:['delts']};
 const musOf=e=>e.m||MDEF[e.id]||[];
 /* symbolic body: front figure, worked muscles lit in lime */
 function body(m){
@@ -955,6 +956,7 @@ $('w').addEventListener('input',drawEq);
 const GUIDE={
  knie:{s:['Stange auf dem oberen Rücken ablegen, nicht im Nacken. Hände etwas breiter als schulterbreit, Ellenbogen zeigen nach unten.','Füße etwa schulterbreit, Fußspitzen leicht nach außen.','Tief einatmen, Bauch und Rücken fest anspannen, Brust raus.','Hüfte nach hinten und unten senken, die Knie folgen der Richtung der Fußspitzen.','So tief gehen, bis die Oberschenkel mindestens parallel zum Boden sind.','Über die ganze Fußsohle kraftvoll nach oben drücken und oben ausatmen.'],e:['Knie fallen nach innen','Fersen heben ab','Rücken rundet sich unten']},
  lunge:{s:['Stange wie bei der Kniebeuge auf dem oberen Rücken ablegen und aufrecht stehen.','Einen großen Schritt nach vorn machen.','Das hintere Knie kontrolliert Richtung Boden senken, beide Knie etwa im 90-Grad-Winkel.','Das vordere Knie bleibt über dem Fuß und knickt nicht nach innen.','Über die vordere Ferse zurück in den Stand drücken, dann die Seite wechseln.'],e:['Schritt zu kurz, Knie schiebt weit über die Zehen','Oberkörper kippt nach vorn','Vorderes Knie knickt nach innen']},
+ rudernb:{s:['Stange deutlich breiter als schulterbreit im Obergriff greifen, Knie leicht gebeugt.','Oberkörper mit geradem Rücken etwa 45 Grad nach vorn neigen, Blick schräg nach unten.','Stange zur unteren Brust ziehen, die Ellenbogen zeigen nach außen und gehen seitlich weg vom Körper.','Oben die Schulterblätter kräftig zusammenziehen und kurz halten.','Kontrolliert absenken, bis die Arme gestreckt sind.'],e:['Oberkörper richtet sich beim Ziehen auf','Rundrücken','Stange zum Bauch statt zur Brust ziehen','Mit Schwung arbeiten']},
  rudern:{s:['Stange schulterbreit im Obergriff greifen, Knie leicht gebeugt.','Oberkörper mit geradem Rücken etwa 45 Grad nach vorn neigen.','Stange zum unteren Bauch ziehen, Ellenbogen eng am Körper.','Oben die Schulterblätter zusammenziehen und kurz halten.','Stange kontrolliert absenken, bis die Arme gestreckt sind.'],e:['Schwung aus dem Rücken','Rundrücken','Schultern zu den Ohren ziehen']},
  hip:{s:['Oberen Rücken an eine Bank lehnen, die gepolsterte Stange liegt über der Hüfte.','Füße hüftbreit aufstellen, so dass die Knie oben etwa 90 Grad gebeugt sind.','Kinn leicht zur Brust, Bauch anspannen.','Hüfte nach oben drücken, bis Oberkörper und Oberschenkel eine Linie bilden.','Po oben fest anspannen, dann kontrolliert absenken.'],e:['Hohlkreuz in der oberen Position','Füße zu weit weg, dann arbeitet der Beinbeuger','Kopf in den Nacken legen']},
  french:{s:['Auf eine Flachbank legen, Stange mit gestreckten Armen über der Brust, Griff etwa schulterbreit.','Oberarme leicht Richtung Kopf neigen und dort fixieren.','Nur die Ellenbogen beugen und die Stange langsam Richtung Stirn senken.','Die Ellenbogen zeigen nach oben und gehen nicht auseinander.','Mit dem Trizeps zurück in die Streckung drücken.'],e:['Ellenbogen wandern nach außen','Oberarme bewegen sich mit','Zu schnell absenken, Vorsicht am Kopf']},
@@ -980,6 +982,8 @@ const RIG={
    seg:[['S','P','core',14],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','',8],['E','W','',7]],jt:[['P','glutes',8]],prop:['plate','S',-8,-2,15]},
  lunge:{base:{},a:{H:[106,44],S:[100,62],E:[86,76],W:[94,58],P:[98,112],K:[102,150],A:[100,186],T:[114,188],K2:[100,150],A2:[100,186],T2:[114,188]},b:{H:[104,74],S:[100,92],E:[86,106],W:[94,88],P:[98,140],K:[132,152],A:[130,186],T:[144,188],K2:[84,180],A2:[60,180],T2:[52,188]},
    seg:[['S','P','core',14],['P','K2','quads',11],['K2','A2','',8],['A2','T2','',6],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','',8],['E','W','',7]],jt:[['P','glutes',8]],prop:['plate','S',-8,-2,15]},
+ rudernb:{base:{P:[84,116],K:[106,150],A:[100,186],T:[114,188],S:[128,84],H:[142,72]},a:{E:[128,110],W:[128,136]},b:{E:[112,76],W:[124,100]},
+   seg:[['S','P','back',14],['P','K','',11],['K','A','',9],['A','T','',6],['S','E','delts',8],['E','W','',7]],jt:[['P','glutes',7]],prop:['plate','W',0,0,17]},
  rudern:{base:{P:[84,116],K:[106,150],A:[100,186],T:[114,188],S:[128,84],H:[142,72]},a:{E:[128,110],W:[128,136]},b:{E:[104,98],W:[112,122]},
    seg:[['S','P','back',14],['P','K','',11],['K','A','',9],['A','T','',6],['S','E','back',8],['E','W','biceps',7]],jt:[['P','glutes',7]],prop:['plate','W',0,0,17]},
  hip:{bench:[24,138,50,14],base:{H:[40,130],S:[60,138],A:[142,186],T:[156,188]},a:{P:[98,174],K:[136,150],E:[80,154],W:[98,162]},b:{P:[104,140],K:[140,138],E:[84,130],W:[104,128]},
