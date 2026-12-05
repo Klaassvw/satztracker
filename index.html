@@ -322,6 +322,20 @@ label.ib{cursor:pointer}
 .pl{margin:0 0 12px;padding-left:20px;color:var(--ink);line-height:1.45}
 .presp{white-space:pre-line}
 .presp.todo{color:var(--lime)}
+.tour{position:fixed;inset:0;z-index:20}
+.tour[hidden]{display:none}
+.tspot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px var(--lime),0 0 0 9999px rgb(0 8 2/.78);transition:all .3s ease;pointer-events:none}
+.tspot.none{left:50%!important;top:40%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgb(0 8 2/.78)}
+.tcard{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 20px 50px rgb(0 0 0/.6);transition:top .3s ease}
+.tcard h3{font:700 italic 24px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:4px 0 6px;color:var(--lime)}
+.tcard p{margin:0 0 14px;line-height:1.45;color:var(--ink)}
+.tstep{font-size:13px;color:var(--mute)}
+.tbtns{display:flex;align-items:center;gap:8px}
+.tgap{flex:1}
+.tcard .ib{width:auto;height:42px;padding:0 16px;display:inline-flex}
+.tcard .tnext{background:var(--lime);color:var(--on)}
+.tskip{background:none;border:0;color:var(--mute);font:600 15px "Barlow",sans-serif;padding:10px 4px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.tspot,.tcard{transition:none}}
 </style>
 </head>
 <body>
@@ -438,6 +452,9 @@ label.ib{cursor:pointer}
 <section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Zurücksetzen</h3>
 <div class="drow"><button class="ib warn" id="wipe"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Alle Trainings löschen</span></button></div>
 </section>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg> Hilfe</h3>
+<div class="drow"><button class="ib" id="tourB"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Tour starten</span></button></div>
+</section>
 <section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Datenschutz</h3>
 <p class="note">Deine Daten bleiben auf diesem Gerät.</p><div class="drow"><button class="ib" id="privB"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>So werden sie gespeichert</span></button></div>
 </section>
@@ -474,6 +491,7 @@ label.ib{cursor:pointer}
 <p>Trainings löschst du im Menü unter „Zurücksetzen“. Alle Daten entfernst du, indem du die App deinstallierst bzw. die Website-Daten im Browser löschst. Danach sind sie unwiederbringlich weg, sichere sie vorher, wenn du sie behalten willst.</p>
 </div>
 </div></div>
+<div class="tour" id="tour" hidden><div class="tspot" id="tspot"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tH" aria-describedby="tT"><div class="tstep" id="tN"></div><h3 id="tH"></h3><p id="tT"></p><div class="tbtns"><button class="tskip" id="tSkip">Überspringen</button><span class="tgap"></span><button class="ib" id="tPrev">Zurück</button><button class="ib tnext" id="tNext">Weiter</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -1057,6 +1075,58 @@ $('privB').addEventListener('click',()=>{$('dlgPriv').classList.add('open');$('p
 $('privX').addEventListener('click',()=>$('dlgPriv').classList.remove('open'));
 $('dlgPriv').addEventListener('click',e=>{if(e.target.id==='dlgPriv')$('dlgPriv').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgPriv').classList.remove('open')});
+/* Tour */
+const TOUR=[
+ {t:'Willkommen bei Muscly',x:'Eine kurze Tour durch die wichtigsten Funktionen. Dauert eine Minute, du kannst sie jederzeit überspringen und später im Menü unter Hilfe wieder starten.'},
+ {el:'#exName',up:'.exhead',t:'Deine Übung',x:'Hier steht die aktuelle Übung mit Gerät und trainierten Muskeln. Das „i“ neben dem Namen öffnet eine Anleitung mit Animation.'},
+ {el:'#slots',t:'Drei Sätze',x:'Jede Übung hat drei Sätze. Tippe einen Satz an, um ihn auszuwählen oder nachträglich zu korrigieren. Mit der Mülltonne löschst du einen gespeicherten Satz.'},
+ {el:'#plates',alt:'#dbs',t:'Gewicht mit einem Tipp',x:'Tippe eine Scheibe an, sie kommt automatisch auf beide Seiten. 5 kg antippen heißt also 10 kg mehr. Mit „−“ ziehst du beim nächsten Tipp ab. Bei Kurzhantel-Übungen wählst du die Hantel, gezählt werden immer zwei.'},
+ {el:'#zero',t:'Zurück auf 0',x:'Dieses Symbol setzt das Gewicht auf 0. Vorbelegt ist immer das Gewicht vom letzten Satz bzw. vom letzten Training dieser Übung.'},
+ {el:'#r',up:'.rrow',t:'Wiederholungen',x:'Standard ist 15, 10 und 8 Wiederholungen. Mit Plus und Minus passt du sie an.'},
+ {el:'#save',t:'Satz speichern',x:'Ein Tipp speichert den Satz. Nach dem dritten Satz springt die App automatisch zur nächsten Übung.'},
+ {el:'#skipEx',t:'Übung überspringen',x:'Heute keine Lust oder Gerät belegt? Überspringen hakt die Übung ab, ohne Werte einzutragen.'},
+ {el:'#ordH',t:'Dein Ablauf',x:'Alle Übungen in deiner Reihenfolge. Tippe eine Übung an, um sie vorzuziehen. Über den Stift änderst du Reihenfolge, Gerät, Muskeln und Anleitung oder legst neue Übungen an.'},
+ {el:'#newT',up:1,t:'Training starten oder nachtragen',x:'„Neu“ startet ein neues Training. Mit „Nachtragen“ trägst du ein vergessenes Training für ein früheres Datum ein.'},
+ {el:'#histH',up:'section',t:'Verlauf',x:'Hier siehst du deine Entwicklung je Übung. Tippe auf ein Datum, um das Training zu öffnen und zu korrigieren. Nach jedem Training gibt es eine Bilanz mit Rekorden.'},
+ {el:'#menuB',t:'Menü',x:'Im Menü findest du Profil, Farbthemen, Sicherung und Wiederherstellung deiner Daten, den Hinweis zum Datenschutz und diese Tour.'},
+ {t:'Los geht\'s!',x:'Alle Daten bleiben auf deinem Gerät. Denk ab und zu an eine Sicherung über das Menü. Viel Spaß beim Training!'}
+];
+let tI=0;
+function tTarget(st){
+  if(!st.el)return null;let e=document.querySelector(st.el);
+  if((!e||!e.offsetParent)&&st.alt)e=document.querySelector(st.alt);
+  if(!e||!e.offsetParent)return null;
+  if(typeof st.up==='number'){for(let i=0;i<st.up&&e.parentElement;i++)e=e.parentElement}
+  else if(st.up){const c=e.closest(st.up);if(c&&c.offsetHeight<innerHeight*.7)e=c}
+  return e;
+}
+function tPlace(){
+  const st=TOUR[tI],e=tTarget(st),sp=$('tspot'),cd=$('tcard');
+  if(!e){sp.classList.add('none');cd.style.top=Math.max(16,(innerHeight-cd.offsetHeight)/2)+'px';return}
+  sp.classList.remove('none');const r=e.getBoundingClientRect(),pd=6;
+  Object.assign(sp.style,{left:(r.left-pd)+'px',top:(r.top-pd)+'px',width:(r.width+2*pd)+'px',height:(r.height+2*pd)+'px'});
+  const h=cd.offsetHeight,below=r.bottom+pd+12;
+  cd.style.top=(below+h<innerHeight-12?below:Math.max(12,r.top-pd-12-h))+'px';
+}
+function tShow(i){
+  tI=Math.max(0,Math.min(TOUR.length-1,i));const st=TOUR[tI];
+  $('tN').textContent=`${tI+1} von ${TOUR.length}`;$('tH').textContent=st.t;$('tT').textContent=st.x;
+  $('tPrev').hidden=tI===0;$('tNext').textContent=tI===TOUR.length-1?'Fertig':'Weiter';$('tSkip').hidden=tI===TOUR.length-1;
+  const e=tTarget(st);
+  if(e){const r=e.getBoundingClientRect(),h=$('tcard').offsetHeight||200;
+    if(r.top<70||r.bottom>innerHeight-h-30){scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:RM?'auto':'smooth'})}}
+  tPlace();setTimeout(tPlace,350);$('tNext').focus();
+}
+function tourStart(){openMenu(false);document.querySelectorAll('.dlg.open').forEach(d=>d.classList.remove('open'));$('tour').hidden=false;tShow(0)}
+function tourEnd(){$('tour').hidden=true;S.tourDone=true;persist();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tNext').addEventListener('click',()=>tI===TOUR.length-1?tourEnd():tShow(tI+1));
+$('tPrev').addEventListener('click',()=>tShow(tI-1));
+$('tSkip').addEventListener('click',tourEnd);
+$('tourB').addEventListener('click',tourStart);
+addEventListener('resize',()=>{if(!$('tour').hidden)tPlace()});
+addEventListener('scroll',()=>{if(!$('tour').hidden)tPlace()},{passive:true});
+document.addEventListener('keydown',e=>{if($('tour').hidden)return;if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')$('tNext').click();if(e.key==='ArrowLeft'&&tI>0)tShow(tI-1)});
+if(!S.tourDone)setTimeout(tourStart,500);
 $('infoX').addEventListener('click',()=>$('dlgInfo').classList.remove('open'));
 $('dlgInfo').addEventListener('click',e=>{if(e.target.id==='dlgInfo')$('dlgInfo').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgInfo').classList.remove('open')});
