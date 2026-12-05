@@ -402,7 +402,7 @@ label.ib{cursor:pointer}
 <div class="stats" id="stats"></div>
 <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Schwerster Satz pro Trainingstag"></svg></div>
 <p class="note samp" id="sampleNote"><span>Enthält Beispieldaten. Tippe auf ein Datum, um ein Training zu öffnen.</span><button class="ib warn" id="clearSample" title="Beispieldaten löschen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Löschen</span></button></p>
-<div class="scroll"><table><thead><tr><th>Datum</th><th>Sätze (kg × Wdh.)</th><th style="text-align:right">Volumen</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Datum</th><th>Sätze (Wdh. × kg)</th><th style="text-align:right">Volumen</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 </div>
 </div>
@@ -675,7 +675,7 @@ function fillInputs(){
   $('w').value=fmt(p.w);$('r').value=p.r;
   cnt=greedy(p.w);drawPlates();
   const prev=lastSession(ex.id);
-  $('sugg').textContent=prev?`Letztes Mal (${dayLabel(prev.s.date)}): `+prev.l.map(s=>fmt(s.w)+'×'+s.r).join(' · '):'Noch kein früheres Training';
+  $('sugg').textContent=prev?`Letztes Mal (${dayLabel(prev.s.date)}): `+prev.l.map(s=>s.r+' × '+fmt(s.w)+' kg').join(' · '):'Noch kein früheres Training';
   setMinus(false);
 }
 const TR='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -689,7 +689,7 @@ function card(){
   let h='';
   for(let k=0;k<cnt;k++){
     const p=plan(ex.id,k),cls=k<n?'done':k===n?'now':'plan';
-    h+=`<div class="slot ${cls}"><small>${k<SETS?'Satz '+(k+1):'Zusatzsatz'}${k<n?' ✓':''}</small><b>${fmt(p.w)} × ${p.r}</b>${k<n?`<button class="trash" data-id="${esc(td[k].id)}" aria-label="Satz ${k+1} löschen">${TR}</button>`:''}</div>`;
+    h+=`<div class="slot ${cls}"><small>${k<SETS?'Satz '+(k+1):'Zusatzsatz'}${k<n?' ✓':''}</small><b>${p.r} × ${fmt(p.w)} kg</b>${k<n?`<button class="trash" data-id="${esc(td[k].id)}" aria-label="Satz ${k+1} löschen">${TR}</button>`:''}</div>`;
   }
   if(skipped(ex.id))h=`<div class="slot skipnote" style="grid-column:1/-1"><small>Heute übersprungen</small><b>Keine Werte eingetragen</b></div>`;
   $('slots').innerHTML=h;
@@ -701,7 +701,7 @@ function card(){
 function updSave(){
   const n=inAct(S.cur).length;
   const kh=typeof eqOf==='function'&&eqOf(cur())==='kh';
-  $('save').innerHTML=`${n<SETS?'Satz '+(n+1)+' speichern':'Zusatzsatz speichern'}<small>${esc($('w').value)} kg${kh&&num()%2===0&&num()>0?' (2 × '+fmt(num()/2)+' kg)':''} × ${esc($('r').value)} Wdh.</small>`;
+  $('save').innerHTML=`${n<SETS?'Satz '+(n+1)+' speichern':'Zusatzsatz speichern'}<small>${esc($('r').value)} Wdh. × ${esc($('w').value)} kg${kh&&num()%2===0&&num()>0?' (2 × '+fmt(num()/2)+' kg)':''}</small>`;
   if(typeof drawEq==='function')drawEq();
 }
 function head(){
@@ -727,11 +727,11 @@ function history(){
   const delta=pts.length>1?pts[pts.length-1].top-pts[0].top:null;
   $('histH').textContent='Verlauf · '+cur().name;
   $('stats').innerHTML=all.length?`
-   <div class="stat pr"><b>${fmt(best.w)} kg × ${best.r}</b><small>Bester Satz</small></div>
+   <div class="stat pr"><b>${best.r} × ${fmt(best.w)} kg</b><small>Bester Satz</small></div>
    <div class="stat"><b>${fmt(Math.round(bestE*2)/2)} kg</b><small>Geschätztes 1RM (Epley)</small></div>
    <div class="stat"><b>${delta===null?'–':(delta>=0?'+':'−')+fmt(Math.abs(delta))+' kg'}</b><small>Seit ${pts.length} Trainings</small></div>`:'<p class="note">Noch keine Daten. Nach dem ersten Satz erscheint hier der Verlauf.</p>';
   const aid=act().id;
-  $('rows').innerHTML=rows.slice().reverse().map(({s,l})=>`<tr${s.id===aid?' class="now"':''}><td class="d"><button class="open" data-sid="${esc(s.id)}">${esc(dayLabel(s.date))}<span aria-hidden="true">›</span></button></td><td class="s">${l.map(x=>fmt(x.w)+'×'+x.r).join(' · ')}</td><td class="n">${fmt(l.reduce((a,x)=>a+x.w*x.r,0))} kg</td></tr>`).join('')||'<tr><td colspan="3" class="note">Keine Einträge.</td></tr>';
+  $('rows').innerHTML=rows.slice().reverse().map(({s,l})=>`<tr${s.id===aid?' class="now"':''}><td class="d"><button class="open" data-sid="${esc(s.id)}">${esc(dayLabel(s.date))}<span aria-hidden="true">›</span></button></td><td class="s">${l.map(x=>x.r+'×'+fmt(x.w)).join(' · ')}</td><td class="n">${fmt(l.reduce((a,x)=>a+x.w*x.r,0))} kg</td></tr>`).join('')||'<tr><td colspan="3" class="note">Keine Einträge.</td></tr>';
   drawChart(pts);
 }
 let lastPts=[];
@@ -792,7 +792,7 @@ $('save').addEventListener('click',()=>{
   /* live training: real time; backfilled training: noon of that day, in order */
   const t=a.date===TK()?Date.now():kDate(a.date).getTime()+12*3600e3+S.sets.filter(s=>s.sid===a.id).length*60000;
   S.sets.push({id:uid(),sid:a.id,ex:S.cur,w,r,t});
-  let done=false;const n=td.length+1;let msg=pr?'Neuer Bestwert: '+fmt(w)+' kg × '+r:'Satz '+n+' gespeichert';
+  let done=false;const n=td.length+1;let msg=pr?'Neuer Bestwert: '+r+' × '+fmt(w)+' kg':'Satz '+n+' gespeichert';
   if(n===SETS){
     const nxt=advance();msg+=nxt?' · weiter mit '+nxt.name:' · Training komplett';if(!nxt)done=true
   }
@@ -977,7 +977,7 @@ function showSummary(){
   $('sumDate').textContent=longLabel(sm.a.date);
   $('sumBody').innerHTML=body(sm.mus);
   $('sumList').innerHTML=sm.rows.map(r=>r.skip?`<li class="skip"><span class="nm">${esc(r.e.name)}</span><span class="w">–</span><span class="d">übersprungen</span></li>`:
-    `<li><span class="nm">${esc(r.e.name)}</span><span class="w">${fmt(r.top)} kg</span><span class="d">${r.l.map(x=>fmt(x.w)+'×'+x.r).join(' · ')} ${r.rec?'<span class="tag rec">Rekord</span>':''}${r.d===null?'<span class="tag dn">Erstes Mal</span>':r.d>0?`<span class="tag up">▲ +${fmt(r.d)} kg</span>`:r.d<0?`<span class="tag dn">▼ ${fmt(r.d)} kg</span>`:'<span class="tag dn">= gehalten</span>'}</span></li>`).join('');
+    `<li><span class="nm">${esc(r.e.name)}</span><span class="w">${fmt(r.top)} kg</span><span class="d">${r.l.map(x=>x.r+'×'+fmt(x.w)).join(' · ')} ${r.rec?'<span class="tag rec">Rekord</span>':''}${r.d===null?'<span class="tag dn">Erstes Mal</span>':r.d>0?`<span class="tag up">▲ +${fmt(r.d)} kg</span>`:r.d<0?`<span class="tag dn">▼ ${fmt(r.d)} kg</span>`:'<span class="tag dn">= gehalten</span>'}</span></li>`).join('');
   const dv=sm.pvol?Math.round((sm.vol/sm.pvol-1)*100):null;
   $('sumK').innerHTML=`<div><b>${sm.vol>=1000?fmt(Math.round(sm.vol/100)/10)+' t':fmt(sm.vol)+' kg'}</b><small>Bewegt${dv!==null?` (${dv>=0?'+':''}${dv} %)`:''}</small></div><div><b>${sm.sets}</b><small>Sätze</small></div><div><b>${sm.rows.filter(r=>!r.skip).length}</b><small>Übungen</small></div>`;
   $('sum').hidden=false;$('sumX').focus();
