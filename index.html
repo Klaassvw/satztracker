@@ -443,8 +443,6 @@ label.ib{cursor:pointer}
 <div class="avatar"><span id="ini">?</span><div><b id="pName">Dein Name</b><small id="pSum"></small></div></div>
 <span class="fl">Figur</span><div class="eqsw" id="prSex" role="group" aria-label="Figur"><button type="button" data-s="m" aria-pressed="true">Mann</button><button type="button" data-s="w" aria-pressed="false">Frau</button></div>
 <label class="fl" for="prName">Name</label><input class="fi" id="prName" maxlength="30" autocomplete="off" placeholder="z. B. Klaas">
-<div class="two"><div><label class="fl" for="prKg">Körpergewicht (kg)</label><input class="fi" id="prKg" inputmode="decimal" autocomplete="off" placeholder="80"></div>
-<div><label class="fl" for="prCm">Größe (cm)</label><input class="fi" id="prCm" inputmode="numeric" autocomplete="off" placeholder="180"></div></div>
 <div class="kpis" id="kpis"></div>
 </section>
 <section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1-1.6-1-2.7 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg> Farbe</h3><div class="skins" id="skins"><button class="sk" data-s="" aria-pressed="false" style="--g:#03200a;--c:#085F12;--a:#c6ff3d;--o:#05250c"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Grün</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="pink" aria-pressed="false" style="--g:#1c0412;--c:#d81b72;--a:#ffe3f1;--o:#2a0718"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Pink</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="rot" aria-pressed="false" style="--g:#160404;--c:#c8102e;--a:#ffffff;--o:#1a0505"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Rot</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="schwarz" aria-pressed="false" style="--g:#070707;--c:#1d1d1d;--a:#ffffff;--o:#0a0a0a"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Schwarz</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button class="sk" data-s="neon" aria-pressed="false" style="--g:#07071a;--c:#2b1fd1;--a:#39ff14;--o:#07071a"><span class="pv"><span class="pc"><i></i><i></i></span><span class="pb"></span></span><span class="sl">Neon</span><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div></section>
@@ -493,7 +491,7 @@ label.ib{cursor:pointer}
 <h3 class="ih3">Kurz gesagt</h3>
 <p>Alles, was du in Muscly eingibst, bleibt auf deinem Gerät. Es gibt kein Konto, keinen Server für deine Daten, kein Tracking, keine Werbung und keine Analyse-Dienste.</p>
 <h3 class="ih3">Was auf deinem Gerät gespeichert wird</h3>
-<ul class="pl"><li>Profil: Name, Körpergewicht, Größe, Figur (alles freiwillig)</li><li>Übungen, Reihenfolge und Anleitungen</li><li>Trainings mit Gewichten und Wiederholungen</li><li>Einstellungen wie das Farbthema</li></ul>
+<ul class="pl"><li>Profil: Name und Figur (freiwillig)</li><li>Übungen, Reihenfolge und Anleitungen</li><li>Trainings mit Gewichten und Wiederholungen</li><li>Einstellungen wie das Farbthema</li></ul>
 <p>Die Daten liegen im lokalen Speicher des Browsers bzw. der installierten App. Sie verlassen das Gerät nur, wenn du selbst über „Daten sichern“ exportierst oder kopierst. Was mit der Sicherungsdatei passiert, bestimmst du.</p>
 <h3 class="ih3">Was nicht passiert</h3>
 <p>Deine Eingaben werden nie an einen Server übertragen. Beim Öffnen lädt die App nur ihre eigenen Programmdateien und Updates aus dem Internet, ohne deine Daten mitzuschicken.</p>
@@ -888,15 +886,15 @@ $('clearSample').addEventListener('click',e=>{
 });
 
 /* menu: profile, export, import */
-S.profile??={};
+S.profile??={};if('kg' in S.profile||'cm' in S.profile){delete S.profile.kg;delete S.profile.cm;persist()}
 function stats(){const tr=S.ses.filter(x=>S.sets.some(y=>y.sid===x.id)).length;const vol=S.sets.reduce((a,x)=>a+x.w*x.r,0);return {tr,sets:S.sets.length,vol}}
 function drawMenu(){
   const pr=S.profile,st=stats();
   $('prName').value=pr.name||'';
-  document.querySelectorAll('#prSex button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(pr.sex||'m')));$('prKg').value=pr.kg?fmt(pr.kg):'';$('prCm').value=pr.cm||'';
+  document.querySelectorAll('#prSex button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(pr.sex||'m')));
   $('pName').textContent=pr.name||'Dein Name';
   $('ini').textContent=(pr.name||'?').trim().charAt(0).toUpperCase()||'?';
-  $('pSum').textContent=[pr.kg?fmt(pr.kg)+' kg':'',pr.cm?pr.cm+' cm':''].filter(Boolean).join(' · ')||'Profil ausfüllen';
+  $('pSum').textContent=pr.name?(pr.sex==='w'?'Figur: Frau':'Figur: Mann'):'Profil ausfüllen';
   $('kpis').innerHTML=`<div><b>${st.tr}</b><small>Trainings</small></div><div><b>${st.sets}</b><small>Sätze</small></div><div><b>${st.vol>=1000?fmt(Math.round(st.vol/100)/10)+' t':fmt(st.vol)+' kg'}</b><small>Bewegt</small></div>`;
   $('lastExp').textContent=S.lastExport?'Letzte Sicherung: '+new Date(S.lastExport).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Noch keine Sicherung erstellt.';
 }
@@ -906,9 +904,7 @@ $('menuX').addEventListener('click',()=>openMenu(false));
 $('scrim').addEventListener('click',()=>openMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
 $('prName').addEventListener('input',e=>{S.profile.name=e.target.value.trim();persist();drawMenu()});
-$('prKg').addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));S.profile.kg=v>0?v:null;persist();drawMenu()});
 $('prSex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.profile.sex=b.dataset.s;persist();drawMenu();render()});
-$('prCm').addEventListener('change',e=>{const v=parseInt(e.target.value);S.profile.cm=v>80&&v<250?v:null;persist();drawMenu()});
 const dump=()=>JSON.stringify({app:'satztracker',version:3,exported:new Date().toISOString(),data:{ex:S.ex,ses:S.ses,sets:S.sets,profile:S.profile}},null,1);
 const markExp=()=>{S.lastExport=Date.now();persist();drawMenu()};
 let dl=null;
@@ -931,7 +927,7 @@ function load(text){
   if(!d||!Array.isArray(d.ex)||!Array.isArray(d.sets)||!Array.isArray(d.ses)||!d.ex.length){toast('Datei ist keine gültige Sicherung');return}
   const ok=d.sets.every(x=>x&&typeof x.w==='number'&&typeof x.r==='number'&&typeof x.t==='number'&&typeof x.ex==='string');
   if(!ok){toast('Sicherung enthält ungültige Sätze');return}
-  S={ex:d.ex.map(e=>({id:String(e.id),name:String(e.name).slice(0,40),m:Array.isArray(e.m)?e.m.filter(k=>MUS[k]):undefined,eq:e.eq==='kh'?'kh':e.eq==='lh'?'lh':undefined,howto:Array.isArray(e.howto)?e.howto.map(t=>String(t).slice(0,300)).slice(0,12):undefined})),ses:d.ses.map(x=>({id:String(x.id),date:String(x.date),c:+x.c||0,skip:Array.isArray(x.skip)?x.skip.map(String):undefined})),sets:d.sets.map(x=>({id:String(x.id),sid:String(x.sid),ex:x.ex,w:x.w,r:x.r,t:x.t})),profile:d.profile&&typeof d.profile==='object'?{name:String(d.profile.name||'').slice(0,30),kg:+d.profile.kg||null,cm:+d.profile.cm||null,sex:d.profile.sex==='w'?'w':'m'}:{},cur:String(d.ex[0].id),active:null,sample:false,skin:S.skin};
+  S={ex:d.ex.map(e=>({id:String(e.id),name:String(e.name).slice(0,40),m:Array.isArray(e.m)?e.m.filter(k=>MUS[k]):undefined,eq:e.eq==='kh'?'kh':e.eq==='lh'?'lh':undefined,howto:Array.isArray(e.howto)?e.howto.map(t=>String(t).slice(0,300)).slice(0,12):undefined})),ses:d.ses.map(x=>({id:String(x.id),date:String(x.date),c:+x.c||0,skip:Array.isArray(x.skip)?x.skip.map(String):undefined})),sets:d.sets.map(x=>({id:String(x.id),sid:String(x.sid),ex:x.ex,w:x.w,r:x.r,t:x.t})),profile:d.profile&&typeof d.profile==='object'?{name:String(d.profile.name||'').slice(0,30),sex:d.profile.sex==='w'?'w':'m'}:{},cur:String(d.ex[0].id),active:null,sample:false,skin:S.skin};
   persist();render();drawMenu();openMenu(false);toast(`Geladen: ${stats().tr} Trainings, ${S.sets.length} Sätze`);
 }
 $('impF').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>load(String(r.result));r.readAsText(f);e.target.value=''});
