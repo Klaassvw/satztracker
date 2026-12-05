@@ -345,6 +345,9 @@ label.ib{cursor:pointer}
 .ifoot{justify-content:flex-end;gap:8px}
 .ifoot .ib{width:auto;height:42px;padding:0 18px;display:inline-flex}
 .ifoot .tnext{background:var(--lime);color:var(--on)}
+.eqT{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;border:1px solid rgb(239 255 240/.28);border-radius:999px;background:rgb(0 0 0/.18);color:var(--ink);font:600 14px/1 "Barlow",sans-serif;cursor:pointer}
+.eqT svg{color:var(--lime)}
+.eqT:active{background:rgb(0 0 0/.35)}
 </style>
 </head>
 <body>
@@ -373,7 +376,7 @@ label.ib{cursor:pointer}
 <div class="grid">
 <div>
 <section class="card" aria-label="Satz erfassen">
-<div class="exhead"><div class="exT"><div class="ttl"><h2 id="exName"></h2><button class="info" id="infoB" aria-label="Anleitung zur Übung" title="Anleitung"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6"/><circle cx="12" cy="7.2" r=".6" fill="currentColor"/></svg></button></div><div class="mus"><span id="mus"></span><span class="pos" id="pos"></span></div></div><div class="body" id="body"></div></div>
+<div class="exhead"><div class="exT"><div class="ttl"><h2 id="exName"></h2><button class="info" id="infoB" aria-label="Anleitung zur Übung" title="Anleitung"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6"/><circle cx="12" cy="7.2" r=".6" fill="currentColor"/></svg></button></div><div class="mus"><span id="mus"></span><button class="eqT" id="eqT" title="Gerät für diese Übung wechseln"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><span id="eqTN"></span></button><span class="pos" id="pos"></span></div></div><div class="body" id="body"></div></div>
 <div class="slots" id="slots"></div>
 <div class="wbox">
 <div class="wtop"><div style="display:flex;align-items:center;gap:10px"><label for="w">Gewicht</label><button class="ib round zero" id="zero" title="Gewicht auf 0 setzen" aria-label="Gewicht auf 0 setzen"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><text x="12.6" y="16.2" text-anchor="middle" font-size="10" font-weight="700" font-style="italic" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">0</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button></div><div class="wval"><input id="w" inputmode="decimal" autocomplete="off" aria-label="Gewicht in kg"><span>kg</span></div></div>
@@ -554,6 +557,7 @@ if(!Array.isArray(S.ses)){ /* migrate: one training per day */
 if(S.sample&&!S.khfix){for(const x of S.sets){if(x.ex==='bizeps')x.w=Math.min(5,Math.max(1,Math.round(x.w/4)));if(x.ex==='seit')x.w=Math.min(5,Math.max(1,Math.round(x.w/3)))}}
 S.khfix=true;
 if(!S.rudernB){if(!S.ex.some(e=>e.id==='rudernb')){const i=S.ex.findIndex(e=>e.id==='rudern');S.ex.splice(i<0?S.ex.length:i+1,0,{id:'rudernb',name:'Breites Rudern'})}S.rudernB=true}
+if(!S.bizepsLH){const b=S.ex.find(e=>e.id==='bizeps');if(b)b.eq='lh';S.bizepsLH=true}
 if(!S.bizepsName){const b=S.ex.find(e=>e.id==='bizeps'&&e.name==='Bizeps');if(b)b.name='Bizeps Curls';S.bizepsName=true}
 if(S.sample&&!S.khx2){for(const x of S.sets){if(x.ex==='bizeps'||x.ex==='seit')x.w*=2}}
 S.khx2=true;
@@ -685,7 +689,7 @@ function card(){
   $('mus').textContent=musLabel(ex);
   $('body').innerHTML=body(musOf(ex));
   $('body').title=musLabel(ex);
-  $('pos').textContent=`${eqOf(ex)==='kh'?'Kurzhantel':'Langhantel'} · Übung ${i+1} von ${S.ex.length}`;
+  $('eqTN').textContent=eqOf(ex)==='kh'?'Kurzhantel':'Langhantel';$('eqT').setAttribute('aria-label','Gerät: '+$('eqTN').textContent+'. Tippen zum Wechseln');$('pos').textContent=`Übung ${i+1} von ${S.ex.length}`;
   let h='';
   for(let k=0;k<cnt;k++){
     const p=plan(ex.id,k),cls=k<n?'done':k===n?'now':'plan';
@@ -995,7 +999,7 @@ $('sumX').addEventListener('click',closeSum);$('sumOk').addEventListener('click'
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSum()});
 $('sumB').addEventListener('click',showSummary);
 
-const KHDEF=['bizeps','seit'];
+const KHDEF=['seit'];
 const eqOf=e=>e.eq||(KHDEF.includes(e.id)?'kh':'lh');
 function drawEq(){
   const kh=eqOf(cur())==='kh';
@@ -1014,7 +1018,7 @@ const GUIDE={
  rudern:{s:['Stange schulterbreit im Obergriff greifen, Knie leicht gebeugt.','Oberkörper mit geradem Rücken etwa 45 Grad nach vorn neigen.','Stange zum unteren Bauch ziehen, Ellenbogen eng am Körper.','Oben die Schulterblätter zusammenziehen und kurz halten.','Stange kontrolliert absenken, bis die Arme gestreckt sind.'],e:['Schwung aus dem Rücken','Rundrücken','Schultern zu den Ohren ziehen']},
  hip:{s:['Oberen Rücken an eine Bank lehnen, die gepolsterte Stange liegt über der Hüfte.','Füße hüftbreit aufstellen, so dass die Knie oben etwa 90 Grad gebeugt sind.','Kinn leicht zur Brust, Bauch anspannen.','Hüfte nach oben drücken, bis Oberkörper und Oberschenkel eine Linie bilden.','Po oben fest anspannen, dann kontrolliert absenken.'],e:['Hohlkreuz in der oberen Position','Füße zu weit weg, dann arbeitet der Beinbeuger','Kopf in den Nacken legen']},
  french:{s:['Auf eine Flachbank legen, Stange mit gestreckten Armen über der Brust, Griff etwa schulterbreit.','Oberarme leicht Richtung Kopf neigen und dort fixieren.','Nur die Ellenbogen beugen und die Stange langsam Richtung Stirn senken.','Die Ellenbogen zeigen nach oben und gehen nicht auseinander.','Mit dem Trizeps zurück in die Streckung drücken.'],e:['Ellenbogen wandern nach außen','Oberarme bewegen sich mit','Zu schnell absenken, Vorsicht am Kopf']},
- bizeps:{s:['Aufrecht stehen, Kurzhanteln seitlich, Handflächen zeigen nach vorn.','Ellenbogen eng am Körper fixieren.','Hanteln bis etwa auf Schulterhöhe beugen und oben kurz anspannen.','Langsam und vollständig wieder absenken.'],e:['Schwung aus Rücken oder Hüfte','Ellenbogen wandern nach vorn','Nur halbe Bewegung']},
+ bizeps:{s:['Aufrecht stehen, Langhantel schulterbreit im Untergriff greifen, Arme gestreckt.','Ellenbogen eng am Körper fixieren.','Stange bis etwa auf Schulterhöhe beugen und oben kurz anspannen.','Langsam und vollständig wieder absenken.'],e:['Schwung aus Rücken oder Hüfte','Ellenbogen wandern nach vorn','Nur halbe Bewegung']},
  seit:{s:['Aufrecht stehen, Kurzhanteln seitlich, Ellenbogen leicht gebeugt.','Arme seitlich bis etwa Schulterhöhe heben, die Ellenbogen führen die Bewegung.','Handrücken zeigen nach oben, Schultern bleiben unten.','Kurz halten und langsam absenken.'],e:['Schultern zu den Ohren ziehen','Mit Schwung arbeiten','Arme deutlich über Schulterhöhe heben']}
 };
 const howOf=e=>(e.howto&&e.howto.length)?{s:e.howto,e:[]}:(GUIDE[e.id]||{s:[],e:[]});
@@ -1045,7 +1049,7 @@ const RIG={
  french:{bench:[30,150,100,12],base:{H:[36,138],S:[54,142],P:[106,142],K:[138,136],A:[146,186],T:[160,188]},a:{E:[58,104],W:[60,70]},b:{E:[62,104],W:[32,116]},
    seg:[['S','P','core',14],['P','K','quads',11],['K','A','',9],['A','T','',6],['S','E','triceps',9],['E','W','',7]],jt:[],prop:['plate','W',0,0,10]},
  bizeps:{base:{H:[106,44],S:[100,62],P:[98,112],K:[102,150],A:[100,186],T:[114,188],E:[100,94]},a:{W:[104,126]},b:{W:[118,70]},
-   seg:[['S','P','core',14],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','biceps',9],['E','W','',7]],jt:[],prop:['db','W',0,0,0]},
+   seg:[['S','P','core',14],['P','K','quads',12],['K','A','',9],['A','T','',6],['S','E','biceps',9],['E','W','',7]],jt:[],prop:['db','W',0,0,13]},
  seit:{base:{H:[100,42],N:[100,62],M:[100,112],S:[86,64],S2:[114,64],P:[92,112],P2:[108,112],K:[90,150],K2:[110,150],A:[90,186],A2:[110,186]},a:{E:[80,92],W:[80,120],E2:[120,92],W2:[120,120]},b:{E:[60,66],W:[36,68],E2:[140,66],W2:[164,68]},
    seg:[['N','M','core',16],['S','S2','',9],['P','P2','',9],['S','E','delts',10],['E','W','',7],['S2','E2','delts',10],['E2','W2','',7],['P','K','quads',11],['K','A','',8],['P2','K2','quads',11],['K2','A2','',8]],jt:[['S','delts',7],['S2','delts',7]],prop:['db2','W',0,0,0]}
 };
@@ -1054,18 +1058,18 @@ function drawRig(id,t,mus){
   const r=RIG[id];if(!r)return'';const p=pose(r,t),lit=k=>k&&mus.includes(k);
   let g='<line class="gr" x1="10" y1="190" x2="190" y2="190"/>';
   if(r.bench){const[x,y,w,h]=r.bench;g+=`<rect class="bench" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><rect class="bench" x="${x+4}" y="${y+h}" width="5" height="${190-y-h}"/><rect class="bench" x="${x+w-9}" y="${y+h}" width="5" height="${190-y-h}"/>`}
-  const[kind0,at0,dx0,dy0,rad0]=r.prop,Q0=p[at0];
+  const[k00,at0,dx0,dy0,rad0]=r.prop,Q0=p[at0],kind0=animEq==='kh'&&k00==='plate'?'db':animEq==='lh'&&k00==='db'?'plate':k00;
   if(kind0==='plate')g+=`<circle class="plate" cx="${(Q0[0]+dx0).toFixed(1)}" cy="${(Q0[1]+dy0).toFixed(1)}" r="${rad0}"/><circle class="plate2" cx="${(Q0[0]+dx0).toFixed(1)}" cy="${(Q0[1]+dy0).toFixed(1)}" r="${rad0-5}"/>`;
   for(const[a,b,m,w]of r.seg){const A=p[a],B=p[b];g+=`<line class="${lit(m)?'lo':'lb'}" stroke-width="${w}" x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}"/>`}
   for(const[a,m,rr]of r.jt){const A=p[a];g+=`<circle class="${lit(m)?'jo':'jb'}" cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="${rr}"/>`}
   g+=`<circle class="hd" cx="${p.H[0].toFixed(1)}" cy="${p.H[1].toFixed(1)}" r="10"/>`;
-  const[kind,at,dx,dy,rad]=r.prop,P0=p[at];
+  const[k0,at,dx,dy,rad]=r.prop,P0=p[at],kind=animEq==='kh'&&k0==='plate'?'db':animEq==='lh'&&k0==='db'?'plate':k0;
   const dbl=Q=>`<rect class="plate" x="${(Q[0]-10).toFixed(1)}" y="${(Q[1]-4).toFixed(1)}" width="20" height="8" rx="2"/><rect class="plate" x="${(Q[0]-12).toFixed(1)}" y="${(Q[1]-7).toFixed(1)}" width="6" height="14" rx="2"/><rect class="plate" x="${(Q[0]+6).toFixed(1)}" y="${(Q[1]-7).toFixed(1)}" width="6" height="14" rx="2"/>`;
   if(kind==='db')g+=dbl(P0);
   if(kind==='db2'){g+=dbl(p.W)+dbl(p.W2)}
   return g;
 }
-let animMus=[],animId=null,animRaf=0,animOn=true,animT0=0;
+let animEq='lh',animMus=[],animId=null,animRaf=0,animOn=true,animT0=0;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function animLoop(ts){
   if(!$('dlgInfo').classList.contains('open')||!animId){animRaf=0;return}
@@ -1076,7 +1080,7 @@ function animLoop(ts){
 }
 function startAnim(ex){
   animId=RIG[ex.id]?ex.id:null;$('animW').hidden=!animId;if(!animId)return;
-  animMus=musOf(ex);animOn=!RM;animT0=0;setPlayIcon();
+  animMus=musOf(ex);animEq=eqOf(ex);animOn=!RM;animT0=0;setPlayIcon();
   $('animS').innerHTML=drawRig(animId,RM?1:0,musOf(ex));
   if(animOn&&!animRaf)animRaf=requestAnimationFrame(animLoop);
 }
@@ -1154,6 +1158,7 @@ addEventListener('scroll',()=>{if(!$('tour').hidden)tPlace()},{passive:true});
 document.addEventListener('keydown',e=>{if($('tour').hidden)return;if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')$('tNext').click();if(e.key==='ArrowLeft'&&tI>0)tShow(tI-1)});
 if(!STANDALONE&&!S.installSeen)setTimeout(instShow,500);
 else if(!S.tourDone)setTimeout(tourStart,500);
+$('eqT').addEventListener('click',()=>{const ex=cur();ex.eq=eqOf(ex)==='kh'?'lh':'kh';ex.eqSet=true;persist();render();toast(ex.name+': jetzt '+(ex.eq==='kh'?'Kurzhantel':'Langhantel'))});
 $('infoX').addEventListener('click',()=>$('dlgInfo').classList.remove('open'));
 $('dlgInfo').addEventListener('click',e=>{if(e.target.id==='dlgInfo')$('dlgInfo').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgInfo').classList.remove('open')});
