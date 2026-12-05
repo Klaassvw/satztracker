@@ -468,7 +468,7 @@ const snap=v=>Math.max(0,Math.round(v/2.5)*2.5);
 
 const DEMO=false; /* App-Build setzt false: ohne Beispieldaten */
 function seed(){
-  const base=[['knie','Kniebeugen',60,2.5],['lunge','Lunges',20,2.5],['rudern','Rudern',40,2.5],['hip','Hip Thrust',70,5],['french','Trizeps French Press',20,2.5],['bizeps','Bizeps',12.5,2.5],['seit','Seitheben',7.5,2.5]];
+  const base=[['knie','Kniebeugen',60,2.5],['lunge','Lunges',20,2.5],['rudern','Rudern',40,2.5],['hip','Hip Thrust',70,5],['french','Trizeps French Press',20,2.5],['bizeps','Bizeps Curls',12.5,2.5],['seit','Seitheben',7.5,2.5]];
   const ex=base.map(([id,name])=>({id,name}));
   const sets=[],ses=[],now=new Date();
   for(let s=8;s>=1;s--){
@@ -495,6 +495,7 @@ if(!Array.isArray(S.ses)){ /* migrate: one training per day */
 }
 if(S.sample&&!S.khfix){for(const x of S.sets){if(x.ex==='bizeps')x.w=Math.min(5,Math.max(1,Math.round(x.w/4)));if(x.ex==='seit')x.w=Math.min(5,Math.max(1,Math.round(x.w/3)))}}
 S.khfix=true;
+if(!S.bizepsName){const b=S.ex.find(e=>e.id==='bizeps'&&e.name==='Bizeps');if(b)b.name='Bizeps Curls';S.bizepsName=true}
 if(S.sample&&!S.khx2){for(const x of S.sets){if(x.ex==='bizeps'||x.ex==='seit')x.w*=2}}
 S.khx2=true;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
