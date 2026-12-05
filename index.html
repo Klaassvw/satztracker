@@ -316,6 +316,12 @@ label.ib{cursor:pointer}
 @media(max-width:420px){.p10{width:68px;height:68px}.p5{width:63px;height:63px}.p2{width:58px;height:58px}.p1{width:53px;height:53px}.minus{width:42px;height:42px}.plates{gap:4px}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}td.s{font-size:16px}.wrap{padding-top:max(12px,env(safe-area-inset-top))}h1{font-size:32px}header{margin-bottom:12px}.card{padding:12px;border-radius:18px}.exhead h2{font-size:30px}.slots{margin:10px 0}.slot{padding:6px 8px}.slot b{font-size:19px}.wbox{padding:10px}.save{min-height:64px}.grid{gap:22px}.order li button{min-height:46px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat b{font-size:21px;white-space:normal}.fig{height:200px}}
 @media(max-width:370px){.p10{width:60px;height:60px}.p5{width:56px;height:56px}.p2{width:52px;height:52px}.p1{width:48px;height:48px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}.slot b{font-size:16px}.wtop label{display:none}}
+.dlg.priv{z-index:9}
+.ptxt p{margin:0 0 14px;color:var(--ink);line-height:1.45}
+.ptxt .ih3{margin-top:6px}
+.pl{margin:0 0 12px;padding-left:20px;color:var(--ink);line-height:1.45}
+.presp{white-space:pre-line}
+.presp.todo{color:var(--lime)}
 </style>
 </head>
 <body>
@@ -432,6 +438,9 @@ label.ib{cursor:pointer}
 <section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Zurücksetzen</h3>
 <div class="drow"><button class="ib warn" id="wipe"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Alle Trainings löschen</span></button></div>
 </section>
+<section class="dsec"><h3><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Datenschutz</h3>
+<p class="note">Deine Daten bleiben auf diesem Gerät.</p><div class="drow"><button class="ib" id="privB"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>So werden sie gespeichert</span></button></div>
+</section>
 </aside>
 <div class="sum" id="sum" role="dialog" aria-modal="true" aria-labelledby="sumH" hidden>
 <canvas id="conf" aria-hidden="true"></canvas>
@@ -449,6 +458,21 @@ label.ib{cursor:pointer}
 <div class="igrid"><div class="body ibody" id="infoBody"></div><div><h3 class="ih3">So geht's</h3><ol class="steps" id="infoSteps"></ol></div></div>
 <div id="infoErrW"><h3 class="ih3">Typische Fehler</h3><ul class="errs" id="infoErr"></ul></div>
 <p class="note ibr">Atmung: beim Absenken einatmen, bei der Anstrengung ausatmen. Allgemeine Hinweise, sie ersetzen keine Einweisung durch Trainer oder Ärztin.</p>
+</div></div>
+<div class="dlg sheet priv" id="dlgPriv" role="dialog" aria-modal="true" aria-labelledby="privH">
+<div class="box">
+<div class="ihead"><div><span class="note">Hinweis zur Speicherung</span><h2 id="privH">Deine Daten</h2></div><button class="ib round" id="privX" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="ptxt">
+<h3 class="ih3">Kurz gesagt</h3>
+<p>Alles, was du in Muscly eingibst, bleibt auf deinem Gerät. Es gibt kein Konto, keinen Server für deine Daten, kein Tracking, keine Werbung und keine Analyse-Dienste.</p>
+<h3 class="ih3">Was auf deinem Gerät gespeichert wird</h3>
+<ul class="pl"><li>Profil: Name, Körpergewicht, Größe, Figur (alles freiwillig)</li><li>Übungen, Reihenfolge und Anleitungen</li><li>Trainings mit Gewichten und Wiederholungen</li><li>Einstellungen wie das Farbthema</li></ul>
+<p>Die Daten liegen im lokalen Speicher des Browsers bzw. der installierten App. Sie verlassen das Gerät nur, wenn du selbst über „Daten sichern“ exportierst oder kopierst. Was mit der Sicherungsdatei passiert, bestimmst du.</p>
+<h3 class="ih3">Was nicht passiert</h3>
+<p>Deine Eingaben werden nie an einen Server übertragen. Beim Öffnen lädt die App nur ihre eigenen Programmdateien und Updates aus dem Internet, ohne deine Daten mitzuschicken.</p>
+<h3 class="ih3">Löschen</h3>
+<p>Trainings löschst du im Menü unter „Zurücksetzen“. Alle Daten entfernst du, indem du die App deinstallierst bzw. die Website-Daten im Browser löschst. Danach sind sie unwiederbringlich weg, sichere sie vorher, wenn du sie behalten willst.</p>
+</div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -1029,6 +1053,10 @@ function startAnim(ex){
 function setPlayIcon(){$('animP').innerHTML=animOn?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>';$('animP').setAttribute('aria-label',animOn?'Animation pausieren':'Animation abspielen')}
 $('animP').addEventListener('click',()=>{animOn=!animOn;setPlayIcon();if(animOn&&!animRaf){animT0=0;animRaf=requestAnimationFrame(animLoop)}});
 $('infoB').addEventListener('click',()=>showInfo(cur()));
+$('privB').addEventListener('click',()=>{$('dlgPriv').classList.add('open');$('privX').focus()});
+$('privX').addEventListener('click',()=>$('dlgPriv').classList.remove('open'));
+$('dlgPriv').addEventListener('click',e=>{if(e.target.id==='dlgPriv')$('dlgPriv').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgPriv').classList.remove('open')});
 $('infoX').addEventListener('click',()=>$('dlgInfo').classList.remove('open'));
 $('dlgInfo').addEventListener('click',e=>{if(e.target.id==='dlgInfo')$('dlgInfo').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgInfo').classList.remove('open')});
