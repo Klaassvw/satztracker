@@ -645,8 +645,10 @@ function plan(id,n){
   const td=inAct(id);
   if(n<td.length)return td[n];
   const r=n<REPS.length?REPS[n]:REPS[REPS.length-1];
-  if(n>0)return {w:plan(id,n-1).w,r};
+  /* Satz n wie Satz n im letzten Training dieser Übung */
   const p=lastSession(id);
+  if(p&&p.l[n])return {w:p.l[n].w,r:p.l[n].r};
+  if(n>0)return {w:plan(id,n-1).w,r};
   return {w:p?p.l[p.l.length-1].w:0,r};
 }
 
