@@ -358,6 +358,7 @@ label.ib{cursor:pointer}
 .plates{gap:3px}
 .plates .plate .pl{inset:7%;width:86%;height:86%}
 .plates .cnt{transform:scale(1.15);transform-origin:top right}
+.card.closed .wbox,.card.closed .rrow,.card.closed #save{display:none}
 </style>
 </head>
 <body>
@@ -717,6 +718,8 @@ function card(){
     const p=plan(ex.id,k),cls=k<n?'done':k===n?'now':'plan';
     h+=`<div class="slot ${cls}"><small>${k<SETS?'Satz '+(k+1):'Zusatzsatz'}${k<n?' ✓':''}</small><b>${p.r} × ${fmt(p.w)} kg</b>${k<n?`<button class="trash" data-id="${esc(td[k].id)}" aria-label="Satz ${k+1} löschen">${TR}</button>`:''}</div>`;
   }
+  if(closed&&n)h+=`<div class="slot skipnote"><small>Abgeschlossen</small><b>${n} von ${SETS} Sätzen</b></div>`;
+  $('slots').closest('.card').classList.toggle('closed',closed);
   if(closed&&!n)h=`<div class="slot skipnote" style="grid-column:1/-1"><small>Heute übersprungen</small><b>Keine Werte eingetragen</b></div>`;
   $('slots').innerHTML=h;
   $('skipEx').innerHTML=closed?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>'+(n?'Weitermachen':'Doch machen')+'</span>':n?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Übung abschließen</span>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M19 5v14"/></svg><span>Überspringen</span>';
