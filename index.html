@@ -319,7 +319,7 @@ label.ib{cursor:pointer}
 .dlg.priv{z-index:9}
 .ptxt p{margin:0 0 14px;color:var(--ink);line-height:1.45}
 .ptxt .ih3{margin-top:6px}
-.pl{margin:0 0 12px;padding-left:20px;color:var(--ink);line-height:1.45}
+.plist{margin:0 0 12px;padding-left:20px;color:var(--ink);line-height:1.45}
 .presp{white-space:pre-line}
 .presp.todo{color:var(--lime)}
 .tour{position:fixed;inset:0;z-index:20}
@@ -348,6 +348,16 @@ label.ib{cursor:pointer}
 .eqT{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;border:1px solid rgb(239 255 240/.28);border-radius:999px;background:rgb(0 0 0/.18);color:var(--ink);font:600 14px/1 "Barlow",sans-serif;cursor:pointer}
 .eqT svg{color:var(--lime)}
 .eqT:active{background:rgb(0 0 0/.35)}
+.plates{gap:6px}
+.plates .plate{--u:96px;width:auto;height:auto;aspect-ratio:1;min-width:0}
+.plates .plate.p10{flex:0 1 var(--u)}
+.plates .plate.p5{flex:0 1 calc(var(--u)*.93)}
+.plates .plate.p2{flex:0 1 calc(var(--u)*.86)}
+.plates .plate.p1{flex:0 1 calc(var(--u)*.8)}
+.plates #minus{flex:none;width:36px;height:36px;font-size:22px}
+.plates{gap:3px}
+.plates .plate .pl{inset:7%;width:86%;height:86%}
+.plates .cnt{transform:scale(1.15);transform-origin:top right}
 </style>
 </head>
 <body>
@@ -382,10 +392,10 @@ label.ib{cursor:pointer}
 <div class="wtop"><div style="display:flex;align-items:center;gap:10px"><label for="w">Gewicht</label><button class="ib round zero" id="zero" title="Gewicht auf 0 setzen" aria-label="Gewicht auf 0 setzen"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><text x="12.6" y="16.2" text-anchor="middle" font-size="10" font-weight="700" font-style="italic" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">0</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button></div><div class="wval"><input id="w" inputmode="decimal" autocomplete="off" aria-label="Gewicht in kg"><span>kg</span></div></div>
 <div class="plates" id="plates">
 <button class="minus" id="minus" aria-pressed="false" title="Nächster Scheiben-Tipp zieht ab">−</button>
-<button class="plate p10" data-p="10" aria-label="10 kg je Seite, plus 20 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="21">10</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
-<button class="plate p5" data-p="5" aria-label="5 kg je Seite, plus 10 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="23">5</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
-<button class="plate p2" data-p="2.5" aria-label="2,5 kg je Seite, plus 5 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="20">2,5</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
-<button class="plate p1" data-p="1.25" aria-label="1,25 kg je Seite, plus 2,5 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="17">1,25</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p10" data-p="10" aria-label="10 kg je Seite, plus 20 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="28">10</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p5" data-p="5" aria-label="5 kg je Seite, plus 10 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="28">5</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p2" data-p="2.5" aria-label="2,5 kg je Seite, plus 5 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="26">2,5</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
+<button class="plate p1" data-p="1.25" aria-label="1,25 kg je Seite, plus 2,5 kg"><svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#plateS" x="-50" y="-50" width="100" height="100"/><text x="0" y="31" text-anchor="middle" font-size="23">1,25</text></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="cnt"></span></button>
 </div>
 <div class="dbs" id="dbs" hidden><button class="dbb" data-k="1" aria-pressed="false" aria-label="Kurzhantel 1 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="5.800000000000001" y="11.8" width="8.2" height="16.4" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="11.8" width="8.2" height="16.4" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="7.300000000000001" y="13.8" width="2" height="12.399999999999999" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="13.8" width="2" height="12.399999999999999" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>1 kg</b><small class="x2">= 2 kg</small></button><button class="dbb" data-k="2" aria-pressed="false" aria-label="Kurzhantel 2 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="4.6" y="9.6" width="9.4" height="20.8" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="9.6" width="9.4" height="20.8" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="6.1" y="11.6" width="2" height="16.8" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="11.6" width="2" height="16.8" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>2 kg</b><small class="x2">= 4 kg</small></button><button class="dbb" data-k="3" aria-pressed="false" aria-label="Kurzhantel 3 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="3.4000000000000004" y="7.399999999999999" width="10.6" height="25.200000000000003" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="7.399999999999999" width="10.6" height="25.200000000000003" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="4.9" y="9.399999999999999" width="2" height="21.200000000000003" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="9.399999999999999" width="2" height="21.200000000000003" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>3 kg</b><small class="x2">= 6 kg</small></button><button class="dbb" data-k="4" aria-pressed="false" aria-label="Kurzhantel 4 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="2.1999999999999993" y="5.199999999999999" width="11.8" height="29.6" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="5.199999999999999" width="11.8" height="29.6" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="3.6999999999999993" y="7.199999999999999" width="2" height="25.6" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="7.199999999999999" width="2" height="25.6" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>4 kg</b><small class="x2">= 8 kg</small></button><button class="dbb" data-k="5" aria-pressed="false" aria-label="Kurzhantel 5 kg"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="14" y="17.5" width="36" height="5" rx="2" fill="#9aa1a6"/><rect x="1.0" y="3.0" width="13.0" height="34.0" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="50" y="3.0" width="13.0" height="34.0" rx="3" fill="#26292c" stroke="#0e0f10"/><rect x="2.5" y="5.0" width="2" height="30.0" rx="1" fill="rgb(255 255 255/.18)"/><rect x="51.5" y="5.0" width="2" height="30.0" rx="1" fill="rgb(255 255 255/.18)"/></svg><b>5 kg</b><small class="x2">= 10 kg</small></button></div>
 <div class="sleeve" id="sleeveRow" aria-live="polite"><svg id="sleeve" aria-hidden="true"></svg><div class="tx"><span>Je Seite</span><b id="perSide"></b></div></div>
@@ -494,7 +504,7 @@ label.ib{cursor:pointer}
 <h3 class="ih3">Kurz gesagt</h3>
 <p>Alles, was du in Muscly eingibst, bleibt auf deinem Gerät. Es gibt kein Konto, keinen Server für deine Daten, kein Tracking, keine Werbung und keine Analyse-Dienste.</p>
 <h3 class="ih3">Was auf deinem Gerät gespeichert wird</h3>
-<ul class="pl"><li>Profil: Name und Figur (freiwillig)</li><li>Übungen, Reihenfolge und Anleitungen</li><li>Trainings mit Gewichten und Wiederholungen</li><li>Einstellungen wie das Farbthema</li></ul>
+<ul class="plist"><li>Profil: Name und Figur (freiwillig)</li><li>Übungen, Reihenfolge und Anleitungen</li><li>Trainings mit Gewichten und Wiederholungen</li><li>Einstellungen wie das Farbthema</li></ul>
 <p>Die Daten liegen im lokalen Speicher des Browsers bzw. der installierten App. Sie verlassen das Gerät nur, wenn du selbst über „Daten sichern“ exportierst oder kopierst. Was mit der Sicherungsdatei passiert, bestimmst du.</p>
 <h3 class="ih3">Was nicht passiert</h3>
 <p>Deine Eingaben werden nie an einen Server übertragen. Beim Öffnen lädt die App nur ihre eigenen Programmdateien und Updates aus dem Internet, ohne deine Daten mitzuschicken.</p>
