@@ -655,9 +655,9 @@ function plan(id,n){
   const td=inAct(id);
   if(n<td.length)return td[n];
   const r=n<REPS.length?REPS[n]:REPS[REPS.length-1];
-  /* Satz n wie Satz n im letzten Training dieser Übung */
+  /* Gewicht wie Satz n im letzten Training, Wiederholungen immer 15/10/8 */
   const p=lastSession(id);
-  if(p&&p.l[n])return {w:p.l[n].w,r:p.l[n].r};
+  if(p&&p.l[n])return {w:p.l[n].w,r};
   if(n>0)return {w:plan(id,n-1).w,r};
   return {w:p?p.l[p.l.length-1].w:0,r};
 }
@@ -1121,10 +1121,10 @@ $('instB').addEventListener('click',instShow);
 const TOUR=[
  {t:'Willkommen bei Muscly',x:'Eine kurze Tour durch die wichtigsten Funktionen. Dauert eine Minute, du kannst sie jederzeit überspringen und später im Menü unter Hilfe wieder starten.'},
  {el:'#exName',up:'.exhead',t:'Deine Übung',x:'Hier steht die aktuelle Übung mit Gerät und trainierten Muskeln. Das „i“ neben dem Namen öffnet eine Anleitung mit Animation.'},
- {el:'#slots',t:'Drei Sätze',x:'Jede Übung hat drei Sätze. Tippe einen Satz an, um ihn auszuwählen oder nachträglich zu korrigieren. Mit der Mülltonne löschst du einen gespeicherten Satz.'},
+ {el:'#slots',t:'Drei Sätze',x:'Jede Übung hat drei Sätze mit 15, 10 und 8 Wiederholungen. Mit der Mülltonne löschst du einen gespeicherten Satz.'},
  {el:'#plates',alt:'#dbs',t:'Gewicht mit einem Tipp',x:'Tippe eine Scheibe an, sie kommt automatisch auf beide Seiten. 5 kg antippen heißt also 10 kg mehr. Mit „−“ ziehst du beim nächsten Tipp ab. Bei Kurzhantel-Übungen wählst du die Hantel, gezählt werden immer zwei.'},
  {el:'#zero',t:'Zurück auf 0',x:'Dieses Symbol setzt das Gewicht auf 0. Vorbelegt ist immer das Gewicht vom letzten Satz bzw. vom letzten Training dieser Übung.'},
- {el:'#r',up:'.rrow',t:'Wiederholungen',x:'Standard ist 15, 10 und 8 Wiederholungen. Mit Plus und Minus passt du sie an.'},
+ {el:'#r',up:'.rrow',t:'Wiederholungen',x:'Vorgabe sind immer 15, 10 und 8 Wiederholungen. Mit Plus und Minus passt du sie an.'},
  {el:'#save',t:'Satz speichern',x:'Ein Tipp speichert den Satz. Nach dem dritten Satz springt die App automatisch zur nächsten Übung.'},
  {el:'#skipEx',t:'Übung überspringen',x:'Heute keine Lust oder Gerät belegt? Überspringen hakt die Übung ab, ohne Werte einzutragen.'},
  {el:'#ordH',t:'Dein Ablauf',x:'Alle Übungen in deiner Reihenfolge. Tippe eine Übung an, um sie vorzuziehen. Über den Stift änderst du Reihenfolge, Gerät, Muskeln und Anleitung oder legst neue Übungen an.'},
