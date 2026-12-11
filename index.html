@@ -645,6 +645,13 @@ function ensureSes(){let a=act();if(!a.id){a={id:uid(),date:TK(),c:Date.now()};S
 function advance(){const i=S.ex.findIndex(e=>e.id===S.cur);const nxt=[...S.ex.slice(i+1),...S.ex.slice(0,i)].find(e=>!isDone(e.id));if(nxt)S.cur=nxt.id;return nxt}
 const setsOf=id=>S.sets.filter(s=>s.ex===id);
 const inAct=id=>{const a=act();return a.id?S.sets.filter(s=>s.sid===a.id&&s.ex===id).sort((x,y)=>x.t-y.t):[]};
+/* Satz n aus dem letzten Training, in dem es diesen Satz gab */
+function lastSetN(id,n){
+  const a=act();
+  const before=S.ses.filter(s=>s.id!==a.id&&ord(s,a)<0).sort(ord).reverse();
+  for(const s of before){const l=S.sets.filter(x=>x.sid===s.id&&x.ex===id).sort((x,y)=>x.t-y.t);if(l[n])return l[n]}
+  return null;
+}
 function lastSession(id){
   const a=act();
   const before=S.ses.filter(s=>s.id!==a.id&&ord(s,a)<0).sort(ord).reverse();
@@ -655,9 +662,10 @@ function plan(id,n){
   const td=inAct(id);
   if(n<td.length)return td[n];
   const r=n<REPS.length?REPS[n]:REPS[REPS.length-1];
-  /* Gewicht wie Satz n im letzten Training, Wiederholungen immer 15/10/8 */
+  /* Gewicht wie Satz n im letzten Training mit diesem Satz, Wiederholungen immer 15/10/8 */
+  const q=lastSetN(id,n);
+  if(q)return {w:q.w,r};
   const p=lastSession(id);
-  if(p&&p.l[n])return {w:p.l[n].w,r};
   if(n>0)return {w:plan(id,n-1).w,r};
   return {w:p?p.l[p.l.length-1].w:0,r};
 }
